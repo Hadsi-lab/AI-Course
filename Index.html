@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive AI Strategy — Module Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0f172a;
+      --accent-soft: #eef2ff;
+      --success: #15803d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .module {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .module.done {
+      opacity: 0.72;
+    }
+
+    input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .module-body {
+      flex: 1;
+    }
+
+    .module-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .module-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .module.done .module-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .module-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .reset-btn {
+      margin-top: 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+      background: var(--card);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Executive AI Strategy</h1>
+      <p class="subtitle">High-level strategic foresight, governance, and value creation — one module at a time.</p>
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">0 / 0 completed</div>
+      </div>
+    </header>
+
+    <main id="modules"></main>
+
+    <button class="reset-btn" id="resetBtn" type="button">Reset progress</button>
+  </div>
+
+  <script>
+    const MODULES = [
+      {
+        id: "m1",
+        format: "Podcast · Commute",
+        title: "1. Strategic Positioning & Competitive Moat",
+        desc: "Where AI creates durable differentiation versus table-stakes efficiency across your industry."
+      },
+      {
+        id: "m2",
+        format: "Video · Desktop",
+        title: "2. Capital Allocation & Unit Economics",
+        desc: "Evaluating build vs. buy vs. partner bets, payback horizons, and inference/run-rate economics."
+      },
+      {
+        id: "m3",
+        format: "Podcast · Commute",
+        title: "3. Operating Model & Decision Rights",
+        desc: "Structuring cross-functional squads, product ownership, and executive escalation guardrails."
+      },
+      {
+        id: "m4",
+        format: "Video · Desktop",
+        title: "4. Board Governance, Risk & Trust",
+        desc: "Accountability, regulatory alignment, data boundaries, and reputational risk appetite."
+      },
+      {
+        id: "m5",
+        format: "Podcast · Commute",
+        title: "5. Enterprise Change & Workforce Adoption",
+        desc: "Leading cultural shift, incentives, and workflow redesign so value actually lands."
+      },
+      {
+        id: "m6",
+        format: "Video · Desktop",
+        title: "6. 90-Day Executive Action Plan",
+        desc: "Selecting two or three high-leverage initiatives and setting clear board-level KPIs."
+      }
+    ];
+
+    const STORAGE_KEY = "exec_ai_course_progress_v1";
+    const modulesEl = document.getElementById("modules");
+    const progressFillEl = document.getElementById("progressFill");
+    const progressLabelEl = document.getElementById("progressLabel");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      const state = loadState();
+      modulesEl.innerHTML = "";
+
+      let completedCount = 0;
+
+      MODULES.forEach((mod) => {
+        const isChecked = Boolean(state[mod.id]);
+        if (isChecked) completedCount++;
+
+        const card = document.createElement("label");
+        card.className = `module${isChecked ? " done" : ""}`;
+        card.htmlFor = mod.id;
+
+        card.innerHTML = `
+          <input type="checkbox" id="${mod.id}" ${isChecked ? "checked" : ""} />
+          <div class="module-body">
+            <div class="module-top">
+              <span class="module-title">${mod.title}</span>
+              <span class="badge">${mod.format}</span>
+            </div>
+            <p class="module-desc">${mod.desc}</p>
+          </div>
+        `;
+
+        const checkbox = card.querySelector("input");
+        checkbox.addEventListener("change", () => {
+          const next = loadState();
+          next[mod.id] = checkbox.checked;
+          saveState(next);
+          render();
+        });
+
+        modulesEl.appendChild(card);
+      });
+
+      const pct = Math.round((completedCount / MODULES.length) * 100);
+      progressFillEl.style.width = `${pct}%`;
+      progressLabelEl.textContent = `${completedCount} / ${MODULES.length} completed (${pct}%)`;
+    }
+
+    resetBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
