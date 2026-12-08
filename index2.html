@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A six-week, free executive learning programme on exponential technologies, AI, emerging science, energy, business disruption and leadership.">
+<title>Future of Technology & Business | Executive Learning</title>
+<style>
+:root{--ink:#17242b;--muted:#607078;--paper:#f5f4ef;--card:#fff;--line:#dce1dd;--accent:#126b65;--accent2:#dcefeb;--gold:#d6a64b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#142d32;color:#f6f5ef;padding:58px max(22px,calc((100% - 1080px)/2)) 48px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #52716e;border-radius:50%;right:-120px;top:-230px;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff06}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#a8d1c8;font-weight:750}
+h1{font-size:clamp(2.25rem,6vw,4.5rem);line-height:1.02;max-width:760px;letter-spacing:-.045em;margin:18px 0}
+header p{max-width:680px;color:#d0ddda;font-size:1.08rem}
+.wrap{max-width:1080px;margin:auto;padding:28px 22px 70px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-2px}
+.stat,.panel,.week{background:var(--card);border:1px solid var(--line);border-radius:15px}
+.stat{padding:17px}.stat strong{display:block;font-size:1.5rem}.stat span{color:var(--muted);font-size:.85rem}
+.progressbox{margin:22px 0 30px;padding:18px 20px;background:var(--accent2);border-radius:15px}
+.progressline{height:9px;background:#c3dcd6;border-radius:99px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.progressmeta{display:flex;justify-content:space-between;gap:12px;font-size:.88rem}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:26px}.panel{padding:20px}.panel h2{margin:0 0 8px;font-size:1.1rem}
+.small{font-size:.9rem;color:var(--muted)}.pill{display:inline-block;padding:4px 9px;background:#edf1ed;border-radius:99px;font-size:.75rem;font-weight:700;color:#40544e;margin:3px 4px 3px 0}
+h2.section{font-size:1.6rem;letter-spacing:-.03em;margin:34px 0 14px}
+.week{margin:14px 0;overflow:hidden}.weekhead{padding:21px 22px;display:flex;gap:18px;align-items:flex-start;background:#fff}
+.num{flex:0 0 44px;height:44px;border-radius:12px;background:#e5efeb;color:var(--accent);display:grid;place-items:center;font-weight:800}
+.weekhead h3{margin:0;font-size:1.28rem}.weekhead p{margin:5px 0 0;color:var(--muted);font-size:.93rem}
+.weekbody{padding:0 22px 22px}.focus{background:#f5f7f4;border-left:3px solid var(--accent);padding:12px 15px;margin:0 0 18px;font-size:.93rem}
+.group{margin:18px 0}.group h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#54706a;margin:0 0 8px}
+.resource{display:grid;grid-template-columns:22px 1fr auto;gap:12px;padding:12px 0;border-top:1px solid #edf0ec;align-items:start}
+.resource input{width:18px;height:18px;accent-color:var(--accent);margin-top:4px;cursor:pointer}
+.resource a{font-weight:700;color:#155e59;text-decoration:none}.resource a:hover{text-decoration:underline}
+.resource p{margin:3px 0 0;color:var(--muted);font-size:.88rem}
+.type{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#697b78;white-space:nowrap;padding-top:3px}
+.activity{margin-top:17px;padding:15px;background:#f7f3e9;border-radius:12px}.activity strong{display:block;margin-bottom:4px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:9px;font-weight:650;cursor:pointer}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:35px;padding-top:20px;color:var(--muted);font-size:.85rem}
+@media(max-width:700px){.intro{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:1.2rem}.weekhead{padding:17px}.weekbody{padding:0 17px 18px}.resource{grid-template-columns:22px 1fr}.type{grid-column:2}}
+@media print{body{background:#fff}.actions{display:none}.week{break-inside:avoid}header{padding:25px;background:#fff;color:#111}header p{color:#333}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">A self-directed executive programme · 6 weeks</div><h1>The Future of Technology & Business</h1><p>A practical learning journey through exponential change, AI, emerging science, energy, business model disruption and executive leadership. Curated free resources, with a tangible output every week.</p></header>
+<main class="wrap">
+<div class="stats">
+ <div class="stat"><strong>6 weeks</strong><span>One module each week</span></div>
+ <div class="stat"><strong>~3 hours</strong><span>Per week, at your pace</span></div>
+ <div class="stat"><strong id="doneCount">0 / 30</strong><span>Learning activities completed</span></div>
+</div>
+<div class="progressbox"><div class="progressmeta"><strong>Your overall progress</strong><span id="percent">0%</span></div><div class="progressline"><div class="bar" id="bar"></div></div><div class="progressmeta"><span id="remaining">30 activities remaining</span><span>Saved automatically in this browser</span></div></div>
+<div class="intro">
+ <section class="panel"><h2>How to use the programme</h2><p class="small">Work through the core items first; use the optional material when a topic grabs you. Tick each resource as you complete it. Your progress is saved locally in this browser, so it remains when you return to this page on the same device/browser.</p><span class="pill">Read</span><span class="pill">Watch</span><span class="pill">Listen</span><span class="pill">Do</span></section>
+ <section class="panel"><h2>The executive lens</h2><p class="small">For every topic, ask: What is changing? How fast? What becomes possible? Which business models are exposed? What should a CEO, CIO or board do now?</p><p class="small"><strong>Final output:</strong> a concise 2-page executive technology outlook with three strategic bets, three risks and a 12-month action agenda.</p></section>
+</div>
+<div class="actions"><button class="btn" onclick="expandAll(true)">Expand all weeks</button><button class="btn" onclick="expandAll(false)">Collapse all weeks</button><button class="btn" onclick="window.print()">Print / save PDF</button><button class="btn" onclick="exportProgress()">Export progress</button><button class="btn" onclick="resetProgress()">Reset ticks</button></div>
+<h2 class="section">Your six-week curriculum</h2>
+<div id="course"></div>
+<footer><strong>Notes on access:</strong> Links point to publicly accessible material or free learning libraries. Some platforms may ask you to create a free account; avoid paid certificate upgrades. A few reports are updated annually, so use the latest edition available on the linked publisher page. Progress is stored in localStorage on this browser, not synchronised between devices. To publish: save this file as <code>index.html</code> in a GitHub repository and enable GitHub Pages in Settings → Pages.</footer>
+</main>
+<script>
+const weeks = [
+{title:"Exponential thinking & strategic foresight",desc:"Build a mental model for exponential change, technology convergence and plausible futures.",time:"About 3 hours",focus:"Do not treat exponential growth as a slogan. Learn to distinguish a genuine compounding curve from hype, and connect weak signals to strategic choices.",groups:[
+["Core learning",[
+["The Law of Accelerating Returns — Ray Kurzweil","https://www.kurzweilai.net/the-law-of-accelerating-returns","Article","A foundational argument about accelerating technological change. Read critically: identify assumptions and where the argument may overreach."],
+["The Futures Toolkit — UK Government Office for Science","https://www.gov.uk/government/publications/futures-toolkit-for-policy-makers-and-analysts/the-futures-toolkit-html","Toolkit","Practical methods for horizon scanning, scenarios, backcasting and futures wheels."],
+["The Coming Age of AI — The Economist / MIT Sloan?","https://www.weforum.org/stories/emerging-technologies/video-how-exponential-technologies-will-disrupt-the-world/","Video collection","A curated search for talks on exponential thinking. Choose one 20–40 minute talk and note the strongest and weakest claims."]
+]],
+["Go deeper",[
+["Exponential Organizations — Salim Ismail (talks)","https://www.youtube.com/results?search_query=Salim+Ismail+Exponential+Organizations+talk","Video collection","Explore how organisations use external assets, communities, algorithms and experimentation to scale."],
+["The Long Now Foundation — Seminars About Long-term Thinking","https://longnow.org/seminars/","Talks / podcast","Choose one seminar about long-term thinking, forecasting or technological change."]
+]]],
+activity:"Create a one-page horizon scan: list 10 changes that could reshape an industry over 5–10 years. Rate each by impact, uncertainty and time-to-effect. Pick two and write a plausible 'what if?' scenario for each."
+},
+{title:"Artificial intelligence, agents & robotics",desc:"Move from AI vocabulary to a clear view of capability, economics, adoption and organisational implications.",time:"About 3 hours",focus:"Separate model capability from useful business outcomes. Pay attention to workflow redesign, data, governance, inference costs and human accountability.",groups:[
+["Core learning",[
+["Stanford AI Index 2026 — key findings and report","https://hai.stanford.edu/ai-index/2026-ai-index-report","Report","A data-rich overview of AI progress, investment, adoption, performance and policy. Read the summary and economy chapters."],
+["Generative AI for Everyone — Andrew Ng","https://www.deeplearning.ai/courses/generative-ai-for-everyone/","Course","A non-technical introduction to what generative AI can and cannot do, and how to identify opportunities."],
+["Building AI agents — DeepLearning.AI short courses","https://www.deeplearning.ai/short-courses/","Short courses","Choose one current free short course on agents, agentic workflows or evaluation. Availability may vary."]
+]],
+["Listen / watch",[
+["The TWIML AI Podcast","https://twimlai.com/podcast/","Podcast","Pick an episode on agents, enterprise AI or AI infrastructure."],
+["NVIDIA GTC keynote — Jensen Huang","https://www.youtube.com/watch?v=_waPvOwL9Z8","Video","Watch the keynote selectively, focusing on accelerated computing, AI factories, robotics and the platform ecosystem."]
+]]],
+activity:"Choose one real business workflow (for example customer operations, software delivery or finance). Map today's process, identify where AI could assist or automate, and specify controls, failure modes, human decisions and measurable value."
+},
+{title:"The next technology frontier",desc:"Understand the fundamentals and commercial maturity of quantum computing, biotechnology and advanced computing.",time:"About 3 hours",focus:"The executive task is not to become a physicist or biologist. It is to understand what is technically plausible, what remains experimental and what would change if the technology matures.",groups:[
+["Core learning",[
+["Quantum Computing for the Determined — Michael Nielsen","https://michael-nielsen.com/blog/2010/06/quantum-computing-for-the-determined/","Tutorial series","A clear conceptual introduction to quantum computing. Work through the first sections rather than trying to master the mathematics."],
+["IBM Quantum Learning","https://learning.quantum.ibm.com/","Learning library","Use the introductory modules to understand qubits, circuits, superposition and current hardware."],
+["MIT OpenCourseWare — Biotechnology / Synthetic Biology","https://ocw.mit.edu/search/?q=synthetic%20biology","University materials","Select an introductory lecture or course resource on synthetic biology and engineering biology."]
+]],
+["Go deeper",[
+["Nature — Biotechnology news and features","https://www.nature.com/subjects/biotechnology","Articles","Read one recent accessible feature on gene editing, synthetic biology or biomanufacturing."],
+["The Quantum Technology Podcast","https://www.quantumtechpodcast.com/","Podcast","Choose an episode on quantum computing's real-world applications and commercial timeline."]
+]]],
+activity:"Create a technology maturity map for quantum computing and synthetic biology: current capabilities, credible 3–5 year developments, longer-term possibilities, constraints and potential Australian industry impacts."
+},
+{title:"Energy, mobility & critical infrastructure",desc:"Explore how digital technology and physical infrastructure converge in energy, transport, buildings and industry.",time:"About 3 hours",focus:"Bring a systems perspective: generation, networks, storage, markets, customer demand, data centres, supply chains and regulation interact. Consider both opportunity and physical constraints.",groups:[
+["Core learning",[
+["IEA — Electricity 2026","https://www.iea.org/reports/electricity-2026","Report","Read the executive summary and sections on demand growth, grids, flexibility and data centres."],
+["IEA — Energy and AI","https://www.iea.org/reports/energy-and-ai","Report","Understand AI's energy footprint and how AI can improve energy systems. Especially relevant to the interaction between data centres and electricity."],
+["NREL — Artificial Intelligence for Energy","https://www.nrel.gov/ai/","Research","Explore applications of AI in power systems, buildings, mobility and energy research."]
+]],
+["Listen / watch",[
+["The Energy Gang podcast","https://www.woodmac.com/podcasts/the-energy-gang/","Podcast","Choose an episode on electricity demand, grids, storage or the energy transition."],
+["World Economic Forum — Future of Mobility","https://www.youtube.com/results?search_query=World+Economic+Forum+future+of+mobility+autonomous+electric+vehicles","Video collection","Watch one discussion on autonomous mobility, electrification or transport infrastructure."]
+]]],
+activity:"Draw a system map of the future electricity ecosystem. Include AI/data-centre demand, distributed energy, storage, flexible loads, networks, retail/customer propositions and regulation. Identify three opportunities and three bottlenecks."
+},
+{title:"Business model disruption & innovation",desc:"Translate technology shifts into competitive advantage, new business models and organisational choices.",time:"About 3 hours",focus:"Look beyond digitising existing processes. Ask whether the basis of competition, customer expectations, economics or industry boundaries could change.",groups:[
+["Core learning",[
+["How to Build Your Company's AI Strategy — Harvard Business Review","https://hbr.org/2023/07/how-to-build-your-generative-ai-strategy","Article","A useful framework for choosing where generative AI belongs in a business strategy."],
+["MIT Sloan — Digital transformation","https://mitsloan.mit.edu/ideas-made-to-matter/topic/digital-transformation","Articles","Choose two pieces on digital operating models, transformation and organisational change."],
+["Y Combinator — Startup School","https://www.startupschool.org/","Free course","Browse the material on finding customer problems, product-market fit and business model experimentation."]
+]],
+["Listen / watch",[
+["a16z Podcast","https://a16z.com/podcasts/","Podcast","Select an episode on AI-native companies, platforms or industry transformation. Treat venture-capital perspectives as informed but not neutral."],
+["The Innovator's Dilemma — Clayton Christensen (talks/interviews)","https://www.youtube.com/results?search_query=Clayton+Christensen+Innovators+Dilemma+lecture","Video collection","Watch a lecture or interview explaining disruptive innovation and why established firms can miss market shifts."]
+]]],
+activity:"Pick an industry you know well. Sketch its current value chain and profit pools. Then imagine an AI-native entrant launching in 2028: what would it do differently, which economics change, and how should an incumbent respond?"
+},
+{title:"Leading in an exponential world",desc:"Bring the learning together through strategic foresight, governance, culture and executive action.",time:"About 3 hours",focus:"The output is not a list of technologies. It is a clear point of view about where to act, where to watch, what to stop doing and what the board should ask.",groups:[
+["Core learning",[
+["NIST AI Risk Management Framework","https://www.nist.gov/itl/ai-risk-management-framework","Framework","Use the overview and playbook to understand governance, measurement, accountability and risk management."],
+["OECD AI Principles","https://oecd.ai/en/ai-principles","Principles","Review the principles as a concise reference for trustworthy AI and policy considerations."],
+["UK Government Futures Toolkit — scenario planning and backcasting","https://www.gov.uk/government/publications/futures-toolkit-for-policy-makers-and-analysts/the-futures-toolkit-html","Practical guide","Return to the toolkit and use one method to convert a future scenario into present-day decisions."]
+]],
+["Listen / watch",[
+["Stanford HAI — AI and the future of work / society","https://www.youtube.com/results?search_query=Stanford+HAI+AI+future+of+work+executive+discussion","Video collection","Choose one research-led discussion on AI's implications for work, institutions or society."],
+["HBR IdeaCast","https://hbr.org/podcasts/ideacast","Podcast","Choose an episode on leading change, strategy, organisational culture or technology transformation."]
+]]],
+activity:"Produce your two-page Executive Technology Outlook: (1) three technology shifts that matter, (2) three strategic opportunities, (3) three risks or uncertainties, (4) three actions for the next 12 months, and (5) five questions for a board or executive team."
+}
+];
+const root=document.getElementById('course');
+weeks.forEach((w,i)=>{
+ const section=document.createElement('details');section.className='week';section.open=i===0;
+ const summary=document.createElement('summary');summary.className='weekhead';summary.innerHTML=`<div class="num">0${i+1}</div><div><h3>Week ${i+1} · ${w.title}</h3><p>${w.desc} <span class="pill">${w.time}</span></p></div>`;
+ section.appendChild(summary);
+ const body=document.createElement('div');body.className='weekbody';
+ body.innerHTML=`<div class="focus"><strong>Executive lens</strong><br>${w.focus}</div>`;
+ w.groups.forEach((g,gi)=>{
+  const group=document.createElement('div');group.className='group';group.innerHTML=`<h4>${g[0]}</h4>`;
+  g[1].forEach((r,ri)=>{
+   const id=`w${i+1}-g${gi+1}-r${ri+1}`;
+   const item=document.createElement('div');item.className='resource';
+   item.innerHTML=`<input type="checkbox" id="${id}" data-task="${id}" aria-label="Mark ${r[0]} complete"><div><a href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a><p>${r[3]}</p></div><span class="type">${r[2]}</span>`;
+   group.appendChild(item);
+  });body.appendChild(group);
+ });
+ const activity=document.createElement('div');activity.className='activity';activity.innerHTML=`<strong>Practical activity · Your weekly output</strong>${w.activity}`;
+ body.appendChild(activity);section.appendChild(body);root.appendChild(section);
+});
+const KEY='future-tech-exec-course-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function save(){const state={};document.querySelectorAll('[data-task]').forEach(x=>state[x.dataset.task]=x.checked);localStorage.setItem(KEY,JSON.stringify(state));update()}
+function update(){const state=load();let total=0,done=0;document.querySelectorAll('[data-task]').forEach(x=>{total++;x.checked=!!state[x.dataset.task];if(x.checked)done++});document.getElementById('doneCount').textContent=`${done} / ${total}`;let pct=Math.round(done/total*100);document.getElementById('percent').textContent=pct+'%';document.getElementById('bar').style.width=pc
