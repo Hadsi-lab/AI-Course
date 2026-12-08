@@ -90,68 +90,80 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .score.fail{background:var(--warn-soft);color:var(--warn)}
 footer{color:var(--muted);font-size:.85rem;padding:0 0 40px}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}.module>summary{padding:14px}.content{padding:4px 14px 16px}}
+/* app shell */
+main#app{padding:18px 18px 60px}
+.topbar{position:sticky;top:0;z-index:20;background:#14283a;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.topbar .row{display:flex;align-items:center;gap:14px;padding:10px 0 8px}
+.brand{font-weight:800;font-size:1.05rem;color:#fff;text-decoration:none;white-space:nowrap}
+.tprog{flex:1;display:flex;align-items:center;gap:10px;min-width:80px}
+.tprog .bar{flex:1;height:6px;background:rgba(255,255,255,.18);margin:0}
+.tprog .bar>div{background:#7fd1a5}
+.tprog span{font-size:.82rem;color:#c9d8e4;white-space:nowrap}
+.tools{position:relative}
+.tools>summary{list-style:none;cursor:pointer;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;font-size:.88rem;color:#fff}
+.tools>summary::-webkit-details-marker{display:none}
+.tools .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:200px}
+.tools .menu button{border:0;text-align:left;padding:8px 10px;border-radius:6px;background:none}
+.tools .menu button:hover{background:#f1f4f7}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:0;background:transparent;color:#c9d8e4;border-radius:99px;padding:5px 12px;font-size:.88rem;display:flex;align-items:center;gap:6px}
+.tab:hover{background:rgba(255,255,255,.08);border:0}
+.tab.on{background:#fff;color:#14283a;font-weight:700}
+.tab .n{font-weight:800}
+.tab .st{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}
+.tab .st.part{background:#f2c46d}.tab .st.done{background:#7fd1a5}
+.tab.on .st{outline:1px solid #ccd}
+.intro{margin:4px 0 14px}
+.intro h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:6px 0 6px}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit;color:inherit}
+.mcard:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(31,95,139,.08)}
+.mcard .wk{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.mcard .tt{font-weight:750;line-height:1.3}
+.mcard .mini{height:5px;background:#e5eaef;border-radius:99px;overflow:hidden;margin-top:auto}
+.mcard .mini i{display:block;height:100%;background:var(--ok)}
+.mhead{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+.mhead .wk{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.mhead h2{margin:2px 0 2px;font-size:1.45rem}
+.mhead p{margin:8px 0 0}
+.sec{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
+.sec>summary{list-style:none;cursor:pointer;padding:13px 18px;display:flex;align-items:center;gap:10px;font-weight:700}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin-right:4px;flex:0 0 auto}
+.sec[open]>summary::before{transform:rotate(45deg)}
+.sec>summary .meta{margin-left:auto;font-weight:600;font-size:.82rem;color:var(--muted)}
+.sec .inner{padding:0 18px 16px;border-top:1px solid #eef1f4}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.about>summary{font-weight:700}
+@media(max-width:640px){.mods{grid-template-columns:1fr 1fr}.tprog span{display:none}.sec>summary{padding:12px 14px}.sec .inner{padding:0 14px 14px}}
+@media print{.topbar,.pager{display:none!important}.sec .inner{display:block!important}}
 @media print{.actions,button,textarea,.quizbox{display:none!important}.module .content{display:block!important}header.hero{background:#fff;color:#000}}
 </style>
 </head>
 <body>
-<header class="hero">
+<header class="topbar">
   <div class="wrap">
-    <div class="eyebrow">Self-directed executive programme · 6 weeks · ~5 hours a week</div>
-    <h1>Exponential Futures</h1>
-    <p>A free, podcast-led alternative to a week-long exponential-technology executive programme. Six modules that build on each other: how exponential change works, what AI really is, how it reshapes work, biology, energy and robotics, and how leaders should respond.</p>
-    <p class="small" style="color:#a9c2d6">Every technology is examined through the same six executive questions. Every item links to a specific episode, talk or article. Each module ends with a 20-question quiz, scored by question.</p>
+    <div class="row">
+      <a class="brand" href="#overview">Exponential Futures</a>
+      <div class="tprog" title="Overall progress"><div class="bar"><div id="bar"></div></div><span id="pct">0%</span></div>
+      <details class="tools" id="tools">
+        <summary aria-label="Tools">Tools ▾</summary>
+        <div class="menu">
+          <button onclick="exportBriefs()">Export all briefs (.md)</button>
+          <button onclick="exportProgress()">Export progress</button>
+          <button onclick="document.getElementById('importFile').click()">Import progress</button>
+          <button onclick="window.print()">Print this page</button>
+          <button onclick="resetAll()">Reset everything</button>
+        </div>
+      </details>
+      <input type="file" id="importFile" accept="application/json" hidden onchange="importProgress(this.files[0])">
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Modules"></nav>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="grid" aria-label="Progress summary">
-    <div class="stat"><strong id="sItems">0 / 0</strong><span>Core items done</span></div>
-    <div class="stat"><strong id="sQuiz">0 / 6</strong><span>Quizzes passed (≥ 70%)</span></div>
-    <div class="stat"><strong id="sAvg">–</strong><span>Average best quiz score</span></div>
-    <div class="stat"><strong id="sHours">0 h</strong><span>Core hours completed</span></div>
-  </section>
-
-  <section class="panel">
-    <strong>Overall progress <span id="pct">0%</span></strong>
-    <div class="bar"><div id="bar"></div></div>
-    <div class="lensbars" id="lensbars"></div>
-    <div class="small" style="margin-top:6px">Bars show your latest quiz results on each of the six questions. Core items plus quizzes make up overall progress. Progress is saved in this browser. Use Export / Import to move it between devices (e.g. phone for podcasts, laptop for quizzes).</div>
-    <div class="actions">
-      <button onclick="toggleAll(true)">Expand all</button>
-      <button onclick="toggleAll(false)">Collapse all</button>
-      <button onclick="exportProgress()">Export progress</button>
-      <button onclick="document.getElementById('importFile').click()">Import progress</button>
-      <input type="file" id="importFile" accept="application/json" hidden onchange="importProgress(this.files[0])">
-      <button onclick="window.print()">Print / PDF</button>
-      <button onclick="resetAll()">Reset everything</button>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h3 style="margin:0 0 8px">The lens: six questions for every technology</h3>
-    <dl class="lens" id="lensList"></dl>
-    <p class="small" style="margin:10px 0 0">Questions 1–5 are the executive-education lens. Question 6 is added from strategic foresight: deciding in advance what evidence would change your mind is what keeps a view current. Each week you complete a one-page <strong>brief</strong> answering all six for that week's technology. In Week 6 the six briefs become your capstone. <button onclick="exportBriefs()" style="margin-left:6px">Export all briefs</button></p>
-  </section>
-
-  <section class="panel">
-    <h3 style="margin:0 0 6px">How it works</h3>
-    <ul style="margin:0;padding-left:20px">
-      <li><strong>Listen first.</strong> Each week is roughly 3–3.5 h of podcasts/talks (walks, driving, garden), ~1 h of reading, and ~30 min for the exercise and quiz.</li>
-      <li><strong>Use the lens.</strong> Each item is tagged with the questions it helps answer (Q1–Q6), and its "Listen for" note says what to listen for.</li>
-      <li><strong>Modules build.</strong> Each opens with a "Builds on" note linking back to earlier ideas; the Week 6 capstone pulls them together.</li>
-      <li><strong>Quiz at the end.</strong> 20 questions, pass mark 70%, retake any time; your best score is kept. Each answer is explained and linked to its source, and you see your score on each lens question.</li>
-      <li><strong>Optional items</strong> are marked and do not count toward progress.</li>
-    </ul>
-  </section>
-
-  <h2>The programme</h2>
-  <div id="modules"></div>
-
-  <section class="panel" style="margin-top:22px">
-    <h3 style="margin:0 0 6px">A note on sources</h3>
-    <p class="small" style="margin:0">All items are free to access. A few publishers (NYT, HBR) meter free articles — the podcasts themselves are free on any podcast app; search the episode title if a link is blocked. Quiz questions are written from each source's transcript, show notes or text. If a link ever breaks, the title and date given are enough to find the item on any podcast app or search engine.</p>
-  </section>
-</main>
+<main class="wrap" id="app"></main>
 <footer class="wrap">Built as a personal learning tool. Not affiliated with any university or programme referenced.</footer>
 
 <script>
@@ -583,56 +595,143 @@ const PASS = 0.7;
 
 function fmtMin(m){ if(m<60) return m+' min'; const h=Math.floor(m/60), r=m%60; return h+' h'+(r?' '+r+' min':''); }
 
-function render(){
-  const root = document.getElementById('modules');
-  root.innerHTML = COURSE.map((m,mi)=>{
-    const core = m.items.filter(i=>!i.optional);
-    const done = core.filter(i=>S.items[i.id]).length;
-    const mins = core.reduce((a,i)=>a+i.minutes,0);
-    const best = S.quiz[m.id];
-    const qPill = best==null ? `<span class="pill">Quiz not taken</span>` :
-      `<span class="pill ${best/m.quiz.length>=PASS?'ok':'warn'}">Quiz best ${best}/${m.quiz.length}</span>`;
-    const open = S.open[m.id] ?? (mi===firstIncomplete());
-    return `<details class="module" data-m="${m.id}" ${open?'open':''}>
-      <summary>
-        <span class="num">${String(mi+1).padStart(2,'0')}</span>
-        <span style="flex:1">
-          <span class="mtitle">${esc(m.title)}</span>
-          <span class="msub">${esc(m.week)} · ${esc(m.subtitle)}</span>
-          <span class="mmeta"><span class="pill ${done===core.length?'ok':''}">${done}/${core.length} core items</span><span class="pill">~${fmtMin(mins)} core</span>${qPill}</span>
-        </span>
-      </summary>
-      <div class="content">
-        <p>${m.intro}</p>
-        ${m.buildsOn?`<div class="why"><strong>Builds on:</strong> ${m.buildsOn}</div>`:''}
-        <h3>Key ideas (read first; the quiz draws on these too)</h3>
-        <ul style="margin:0;padding-left:20px">${m.primer.map(p=>`<li style="margin-bottom:6px">${p}</li>`).join('')}</ul>
-        <h3>This week through the lens</h3>
-        <dl class="lens">${LENS.map((L,k)=>`<dt>Q${L.n}</dt><dd><strong>${esc(L.short)}:</strong> ${esc(m.lensPrompts[k])}</dd>`).join('')}</dl>
-        <h3>Core material (suggested order)</h3>
-        ${m.items.filter(i=>!i.optional).map(itemHTML).join('')}
-        ${m.items.some(i=>i.optional)?`<h3>Optional — if a topic grabs you</h3>${m.items.filter(i=>i.optional).map(itemHTML).join('')}`:''}
-        <h3>Apply it</h3>
-        <div class="exercise">${m.exercise}</div>
-        <h3>Your brief: ${esc(m.briefSubject)}</h3>
-        <div class="brief">${LENS.map((L,k)=>`<label for="br-${m.id}-${L.n}">Q${L.n}. ${esc(L.q)}</label><textarea id="br-${m.id}-${L.n}" data-brief="${m.id}" data-n="${L.n}" placeholder="${esc(m.lensPrompts[k])}">${esc(((S.brief[m.id]||{})[L.n])||'')}</textarea>`).join('')}
-        <label for="nt-${m.id}">Other notes (quotes, disagreements, exercise output)</label><textarea id="nt-${m.id}" data-note="${m.id}">${esc(S.notes[m.id]||'')}</textarea></div>
-        <h3>End-of-module quiz</h3>
-        <div class="quizbox" id="quiz-${m.id}">
-          <p class="small" style="margin:0 0 8px">${m.quiz.length} questions drawn from this module's core material. Pass mark ${Math.round(PASS*100)}%. ${best!=null?`Your best so far: <strong>${best}/${m.quiz.length}</strong>.`:''}</p>
-          <button class="primary" onclick="startQuiz('${m.id}')">${best==null?'Start quiz':'Retake quiz'}</button>
-        </div>
-      </div>
-    </details>`;
-  }).join('');
+const SHORT = {m1:'Exponential', m2:'AI', m3:'AI at work', m4:'Biology', m5:'Physical world', m6:'Leading'};
 
+function modStatus(m){
+  const core = m.items.filter(i=>!i.optional);
+  const done = core.filter(i=>S.items[i.id]).length;
+  const best = S.quiz[m.id];
+  const passed = best!=null && best/m.quiz.length>=PASS;
+  const frac = (done + (passed?1:0)) / (core.length + 1);
+  return {core, done, best, passed, frac, state: frac>=1?'done':(frac>0?'part':'')};
+}
+
+function currentView(){
+  const h = (location.hash||'').slice(1);
+  if(h==='overview' || COURSE.some(m=>m.id===h)) return h;
+  return S.view || 'overview';
+}
+
+function go(v){ if(location.hash.slice(1)!==v) location.hash = v; else render(); window.scrollTo(0,0); }
+window.addEventListener('hashchange', ()=>{ render(); window.scrollTo(0,0); });
+
+function render(){
+  const v = currentView(); S.view = v; save();
+  document.getElementById('tabs').innerHTML =
+    `<button class="tab ${v==='overview'?'on':''}" onclick="go('overview')">Overview</button>` +
+    COURSE.map((m,i)=>{ const st=modStatus(m); return `<button class="tab ${v===m.id?'on':''}" onclick="go('${m.id}')" title="${esc(m.title)}"><span class="st ${st.state}"></span><span class="n">${i+1}</span> ${esc(SHORT[m.id])}</button>`; }).join('');
+  const on = document.querySelector('.tab.on'); if(on) on.scrollIntoView({block:'nearest', inline:'nearest'});
+  document.getElementById('tools').open = false;
+  const app = document.getElementById('app');
+  app.innerHTML = v==='overview' ? overviewHTML() : moduleHTML(COURSE.find(m=>m.id===v));
+  bind(app);
+  stats();
+}
+
+function overviewHTML(){
+  const next = COURSE[Math.max(0, firstIncomplete())] || COURSE[0];
+  return `
+  <section class="intro">
+    <div class="eyebrow" style="color:var(--muted)">Self-directed executive programme · 6 weeks · ~5 hours a week</div>
+    <h1>Exponential Futures</h1>
+    <p style="margin:0;color:#344254">Six podcast-led modules on exponential technology, each seen through the same six executive questions.</p>
+    <div class="actions"><button class="primary" onclick="go('${next.id}')">${Object.keys(S.items).length||Object.keys(S.quiz).length?'Continue':'Start'}: ${esc(next.week)} · ${esc(SHORT[next.id])} →</button></div>
+  </section>
+
+  <section class="grid" aria-label="Progress summary">
+    <div class="stat"><strong id="sItems">0 / 0</strong><span>Core items done</span></div>
+    <div class="stat"><strong id="sQuiz">0 / 6</strong><span>Quizzes passed</span></div>
+    <div class="stat"><strong id="sAvg">–</strong><span>Average best score</span></div>
+    <div class="stat"><strong id="sHours">0 h</strong><span>Core hours done</span></div>
+  </section>
+
+  <div class="mods">${COURSE.map((m,i)=>{ const st=modStatus(m); return `
+    <button class="mcard" onclick="go('${m.id}')">
+      <span class="wk">${esc(m.week)}${st.passed?' · ✓ passed':''}</span>
+      <span class="tt">${esc(m.title)}</span>
+      <span class="small">${st.done}/${st.core.length} items · ${st.best==null?'quiz not taken':'quiz '+st.best+'/'+m.quiz.length}</span>
+      <span class="mini"><i style="width:${Math.round(st.frac*100)}%"></i></span>
+    </button>`; }).join('')}
+  </div>
+
+  <details class="sec" data-sec="ov-lens" ${secOpen('ov-lens',false)?'open':''}>
+    <summary>Your scores on the six questions<span class="meta">from your latest quizzes</span></summary>
+    <div class="inner"><div class="lensbars" id="lensbars"></div></div>
+  </details>
+
+  <details class="sec about" data-sec="ov-about" ${secOpen('ov-about',false)?'open':''}>
+    <summary>About this course and how to use it</summary>
+    <div class="inner">
+      <h3 style="margin:14px 0 8px">The lens: six questions for every technology</h3>
+      <dl class="lens">${LENS.map(L=>`<dt>Q${L.n}</dt><dd><strong>${esc(L.short)}:</strong> ${esc(L.q)}</dd>`).join('')}</dl>
+      <p class="small">Questions 1–5 are the executive-education lens. Question 6 comes from strategic foresight: deciding in advance what evidence would change your mind keeps a view current. Each week you write a one-page brief answering all six. In Week 6 the briefs become your capstone (Tools → Export all briefs).</p>
+      <h3 style="margin:14px 0 8px">How it works</h3>
+      <ul style="margin:0;padding-left:20px">
+        <li><strong>Listen first.</strong> Each week is roughly 3–3.5 h of podcasts and talks, ~1 h of reading, and ~30 min for the exercise and quiz.</li>
+        <li><strong>Items are tagged Q1–Q6</strong> for the questions they help answer. Tick them off as you go.</li>
+        <li><strong>Quiz at the end of each week:</strong> 20 questions, 70% to pass, retake any time. Your best score is kept.</li>
+        <li><strong>Optional items</strong> don't count toward progress.</li>
+        <li><strong>Progress is saved in this browser.</strong> Use Tools → Export/Import to move it between devices.</li>
+      </ul>
+      <h3 style="margin:14px 0 8px">A note on sources</h3>
+      <p class="small" style="margin:0">All items are free. NYT and HBR meter free articles, but the podcasts are free on any podcast app: search the episode title if a link is blocked.</p>
+    </div>
+  </details>`;
+}
+
+function secOpen(key, dflt){ const o=(S.sec||{})[key]; return o==null? dflt : o; }
+
+function sec(m, key, title, meta, body, dflt){
+  const k = m.id+'-'+key;
+  return `<details class="sec" data-sec="${k}" ${secOpen(k,dflt)?'open':''}><summary>${title}${meta?`<span class="meta">${meta}</span>`:''}</summary><div class="inner">${body}</div></details>`;
+}
+
+function moduleHTML(m){
+  const mi = COURSE.indexOf(m), st = modStatus(m);
+  const mins = st.core.reduce((a,i)=>a+i.minutes,0);
+  const opt = m.items.filter(i=>i.optional);
+  const briefCount = LENS.filter(L=>((S.brief[m.id]||{})[L.n]||'').trim()).length;
+  const prev = COURSE[mi-1], next = COURSE[mi+1];
+  return `
+  <section class="mhead">
+    <div class="wk">${esc(m.week)} · ~${fmtMin(mins)} core</div>
+    <h2>${esc(m.title)}</h2>
+    <div class="small">${esc(m.subtitle)}</div>
+    <div class="mmeta"><span class="pill ${st.done===st.core.length?'ok':''}">${st.done}/${st.core.length} items</span>${st.best==null?'<span class="pill">Quiz not taken</span>':`<span class="pill ${st.passed?'ok':'warn'}">Quiz best ${st.best}/${m.quiz.length}</span>`}<span class="pill">Brief ${briefCount}/6</span></div>
+    <p>${m.intro}</p>
+  </section>
+
+  ${sec(m,'ideas','Key ideas','read first', `${m.buildsOn?`<div class="why"><strong>Builds on:</strong> ${m.buildsOn}</div>`:''}<ul style="margin:12px 0 0;padding-left:20px">${m.primer.map(p=>`<li style="margin-bottom:6px">${p}</li>`).join('')}</ul>`, false)}
+
+  ${sec(m,'lens','This week through the six questions','', `<dl class="lens" style="margin-top:12px">${LENS.map((L,k)=>`<dt>Q${L.n}</dt><dd><strong>${esc(L.short)}:</strong> ${esc(m.lensPrompts[k])}</dd>`).join('')}</dl>`, false)}
+
+  ${sec(m,'items','Listen, watch & read', `${st.done}/${st.core.length} done`, st.core.map(itemHTML).join(''), true)}
+
+  ${opt.length? sec(m,'opt','Optional extras', `${opt.length} item${opt.length>1?'s':''}`, opt.map(itemHTML).join(''), false) : ''}
+
+  ${sec(m,'apply','Apply it: exercise & your brief', `brief ${briefCount}/6`, `<div class="exercise" style="margin-top:12px">${m.exercise}</div>
+    <h3 style="margin:16px 0 4px;font-size:1rem">Your brief: ${esc(m.briefSubject)}</h3>
+    <div class="brief">${LENS.map((L,k)=>`<label for="br-${m.id}-${L.n}">Q${L.n}. ${esc(L.q)}</label><textarea id="br-${m.id}-${L.n}" data-brief="${m.id}" data-n="${L.n}" placeholder="${esc(m.lensPrompts[k])}">${esc(((S.brief[m.id]||{})[L.n])||'')}</textarea>`).join('')}
+    <label for="nt-${m.id}">Other notes (quotes, disagreements, exercise output)</label><textarea id="nt-${m.id}" data-note="${m.id}">${esc(S.notes[m.id]||'')}</textarea></div>`, false)}
+
+  ${sec(m,'quiz','End-of-week quiz', st.best==null?'20 questions':`best ${st.best}/${m.quiz.length}`, `<div class="quizbox" id="quiz-${m.id}">
+      <p class="small" style="margin:0 0 8px">${m.quiz.length} questions on this week's core material and key ideas. Pass mark ${Math.round(PASS*100)}%. ${st.best!=null?`Your best so far: <strong>${st.best}/${m.quiz.length}</strong>.`:''}</p>
+      <button class="primary" onclick="startQuiz('${m.id}')">${st.best==null?'Start quiz':'Retake quiz'}</button>
+    </div>`, false)}
+
+  <div class="pager">
+    ${prev?`<button onclick="go('${prev.id}')">← ${esc(prev.week)}: ${esc(SHORT[prev.id])}</button>`:`<button onclick="go('overview')">← Overview</button>`}
+    ${next?`<button class="primary" onclick="go('${next.id}')">${esc(next.week)}: ${esc(SHORT[next.id])} →</button>`:`<button onclick="go('overview')">Overview →</button>`}
+  </div>`;
+}
+
+function bind(root){
   root.querySelectorAll('input[data-item]').forEach(cb=>cb.addEventListener('change',()=>{
-    S.items[cb.dataset.item]=cb.checked; save(); cb.closest('.item').classList.toggle('done',cb.checked); refreshModuleMeta(); stats();
+    S.items[cb.dataset.item]=cb.checked; save(); refreshModuleMeta();
   }));
   root.querySelectorAll('textarea[data-note]').forEach(t=>t.addEventListener('input',()=>{ S.notes[t.dataset.note]=t.value; save(); }));
   root.querySelectorAll('textarea[data-brief]').forEach(t=>t.addEventListener('input',()=>{ (S.brief[t.dataset.brief] ||= {})[t.dataset.n]=t.value; save(); }));
-  root.querySelectorAll('details.module').forEach(d=>d.addEventListener('toggle',()=>{ S.open[d.dataset.m]=d.open; save(); }));
-  stats();
+  root.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{ (S.sec ||= {})[d.dataset.sec]=d.open; save(); }));
 }
 
 function itemHTML(i){
@@ -671,20 +770,22 @@ function stats(){
   });
   const units = coreTot + COURSE.length, unitsDone = coreDone + passed;
   const pct = Math.round(unitsDone/units*100);
-  document.getElementById('sItems').textContent = coreDone+' / '+coreTot;
-  document.getElementById('sQuiz').textContent = passed+' / '+COURSE.length;
-  document.getElementById('sAvg').textContent = scores.length? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*100)+'%' : '–';
-  document.getElementById('sHours').textContent = (Math.round(minsDone/6)/10)+' h';
-  document.getElementById('pct').textContent = pct+'%';
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('sItems', coreDone+' / '+coreTot);
+  set('sQuiz', passed+' / '+COURSE.length);
+  set('sAvg', scores.length? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*100)+'%' : '–');
+  set('sHours', (Math.round(minsDone/6)/10)+' h');
+  set('pct', pct+'%');
   document.getElementById('bar').style.width = pct+'%';
   const agg={}; Object.values(S.lensScore||{}).forEach(by=>Object.entries(by).forEach(([n,[c,t]])=>{ const a=agg[n]||=[0,0]; a[0]+=c; a[1]+=t; }));
-  document.getElementById('lensbars').innerHTML = LENS.map(L=>{ const a=agg[L.n]; const p=a? Math.round(a[0]/a[1]*100):null;
+  const lb=document.getElementById('lensbars'); if(lb) lb.innerHTML = LENS.map(L=>{ const a=agg[L.n]; const p=a? Math.round(a[0]/a[1]*100):null;
     return `<div title="${esc(L.q)}"><strong>Q${L.n}</strong> ${esc(L.short)}<div class="b"><i style="width:${p||0}%"></i></div>${p==null?'no quiz yet':p+'%'}</div>`; }).join('');
 }
 
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 function startQuiz(mid){
+  const sd=document.querySelector(`details[data-sec="${mid}-quiz"]`); if(sd && !sd.open){ sd.open=true; }
   const m = COURSE.find(x=>x.id===mid);
   const box = document.getElementById('quiz-'+mid);
   const qs = m.quiz.map((q,qi)=>{
@@ -738,7 +839,6 @@ function submitQuiz(mid){
   box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-document.getElementById('lensList').innerHTML = LENS.map(L=>`<dt>Q${L.n}</dt><dd><strong>${esc(L.short)}:</strong> ${esc(L.q)}</dd>`).join('');
 
 function exportBriefs(){
   let md = '# Exponential Futures: my briefs\n\nExported ' + new Date().toLocaleDateString() + '\n';
@@ -751,7 +851,6 @@ function exportBriefs(){
   const blob=new Blob([md],{type:'text/markdown'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='exponential-futures-briefs.md'; a.click(); URL.revokeObjectURL(a.href);
 }
 
-function toggleAll(open){ document.querySelectorAll('details.module').forEach(d=>d.open=open); }
 
 function exportProgress(){
   const blob = new Blob([JSON.stringify({app:KEY, exported:new Date().toISOString(), state:S},null,2)],{type:'application/json'});
