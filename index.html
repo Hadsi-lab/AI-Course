@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Executive AI Strategy — Module Tracker</title>
+  <title>Executive AI Strategy — Curriculum Hub</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f6f8;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --accent: #0f172a;
-      --accent-soft: #eef2ff;
-      --success: #15803d;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --success: #16a34a;
     }
 
     * { box-sizing: border-box; }
@@ -23,45 +23,40 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 24px 16px 64px;
+      line-height: 1.6;
+      padding: 20px 16px 60px;
     }
 
     .container {
-      max-width: 780px;
+      max-width: 800px;
       margin: 0 auto;
     }
 
     header {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 24px;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
 
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; color: var(--primary); }
+    .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 1rem; }
 
     .progress-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
+      background: var(--bg);
+      padding: 12px 16px;
+      border-radius: 12px;
     }
 
     .progress-bar {
       flex: 1;
-      height: 10px;
-      background: #e5e7eb;
+      height: 12px;
+      background: #cbd5e1;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -70,54 +65,73 @@
       height: 100%;
       width: 0%;
       background: var(--success);
-      transition: width 0.25s ease;
+      transition: width 0.3s ease;
     }
 
-    .progress-label {
-      font-size: 0.875rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    .progress-label { font-size: 0.9rem; font-weight: 700; white-space: nowrap; color: var(--primary); }
 
     .module {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 12px;
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: opacity 0.2s ease;
     }
 
-    .module.done {
-      opacity: 0.72;
+    .module.done { opacity: 0.75; }
+
+    .module-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
     }
 
     input[type="checkbox"] {
-      width: 22px;
-      height: 22px;
-      margin-top: 2px;
+      width: 24px;
+      height: 24px;
+      margin-top: 4px;
       accent-color: var(--success);
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .module-body {
-      flex: 1;
-    }
+    .module-info { flex: 1; }
 
-    .module-top {
+    .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .week-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .format-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--accent);
     }
 
     .module-title {
-      font-weight: 600;
-      font-size: 1.05rem;
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-weight: 700;
     }
 
     .module.done .module-title {
@@ -125,34 +139,73 @@
       color: var(--muted);
     }
 
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .module-desc {
-      margin: 0;
+    .section-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      font-size: 0.92rem;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      display: block;
     }
 
+    .description { margin: 0 0 16px; color: var(--text); font-size: 1rem; }
+
+    .Resource-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 16px;
+      background: var(--bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .resource-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .resource-item:last-child { border-bottom: none; }
+
+    .resource-name { font-weight: 600; font-size: 0.95rem; color: var(--primary); }
+    .resource-desc { font-size: 0.85rem; color: var(--muted); margin: 0; }
+    .resource-link {
+      font-size: 0.85rem;
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+      font-weight: 500;
+    }
+    .resource-link:hover { text-decoration: underline; }
+
+    .interactive-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: #166534;
+    }
+
+    .reset-area { text-align: center; margin-top: 32px; }
     .reset-btn {
-      margin-top: 16px;
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 8px 14px;
+      padding: 10px 20px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       cursor: pointer;
+      transition: all 0.2s;
     }
-
     .reset-btn:hover {
-      color: var(--text);
+      color: var(--primary);
+      border-color: var(--primary);
       background: var(--card);
     }
   </style>
@@ -161,61 +214,157 @@
   <div class="container">
     <header>
       <h1>Executive AI Strategy</h1>
-      <p class="subtitle">High-level strategic foresight, governance, and value creation — one module at a time.</p>
+      <p class="subtitle">Complete Self-Directed Curriculum & Progress Tracker</p>
       <div class="progress-wrap">
         <div class="progress-bar">
           <div class="progress-fill" id="progressFill"></div>
         </div>
-        <div class="progress-label" id="progressLabel">0 / 0 completed</div>
+        <div class="progress-label" id="progressLabel">0 / 6 completed</div>
       </div>
     </header>
 
     <main id="modules"></main>
 
-    <button class="reset-btn" id="resetBtn" type="button">Reset progress</button>
+    <div class="reset-area">
+      <button class="reset-btn" id="resetBtn" type="button">Reset All Progress</button>
+    </div>
   </div>
 
   <script>
-    const MODULES = [
+    const CURRICULUM = [
       {
         id: "m1",
-        format: "Podcast · Commute",
+        week: "Week 1",
+        format: "Podcast & Foundational Reading",
         title: "1. Strategic Positioning & Competitive Moat",
-        desc: "Where AI creates durable differentiation versus table-stakes efficiency across your industry."
+        description: "Understand exponential growth, technology convergence frameworks, and foundational AI concepts to identify where AI creates durable differentiation versus table-stakes efficiency.",
+        resources: [
+          {
+            name: "Singularity Hub",
+            desc: "Articles and news tracking exponential tech breakthroughs.",
+            url: "https://singularityhub.com/"
+          },
+          {
+            name: "Elements of AI (University of Helsinki)",
+            desc: "Free online course. Complete Modules 1 and 2 for a foundational understanding without heavy math.",
+            url: "https://www.elementsofai.com/"
+          },
+          {
+            name: "Singularity Group Keynotes",
+            desc: "Explore introductory conceptual frameworks on YouTube.",
+            url: "https://www.youtube.com/@singularityu"
+          }
+        ],
+        interactiveLabel: "Action Item: Map out two core operations in your industry and note where automation versus augmentation applies."
       },
       {
         id: "m2",
-        format: "Video · Desktop",
-        title: "2. Capital Allocation & Unit Economics",
-        desc: "Evaluating build vs. buy vs. partner bets, payback horizons, and inference/run-rate economics."
+        week: "Weeks 2-3",
+        format: "Articles & Video Lectures",
+        title: "2. Generative AI & Enterprise Transformation",
+        description: "Examine how large language models, agentic workflows, and generative tools reshape business models, operational costs, and organizational leadership.",
+        resources: [
+          {
+            name: "MIT Sloan Management Review",
+            desc: "Explore curated insights on Artificial Intelligence and business strategy.",
+            url: "https://sloanreview.mit.edu/tag/artificial-intelligence/"
+          },
+          {
+            name: "TED Talks: AI & Future of Work",
+            desc: "Watch selected talks on the practical implementation and future impact of generative tools.",
+            url: "https://www.ted.com/topics/ai"
+          },
+          {
+            name: "Harvard Business Review",
+            desc: "Read executive perspectives on AI and digital transformation.",
+            url: "https://hbr.org/topic/subject/ai-and-machine-learning"
+          }
+        ],
+        interactiveLabel: "Action Item: Identify one existing corporate process and sketch out how an agentic workflow might alter its unit economics."
       },
       {
         id: "m3",
-        format: "Podcast · Commute",
-        title: "3. Operating Model & Decision Rights",
-        desc: "Structuring cross-functional squads, product ownership, and executive escalation guardrails."
+        week: "Week 4",
+        format: "Frameworks & Policy Tracking",
+        title: "3. AI Governance, Ethics & Risk",
+        description: "Navigate responsible AI, algorithmic bias, regulatory landscapes, and enterprise risk management from a board and executive oversight perspective.",
+        resources: [
+          {
+            name: "NIST AI Risk Management Framework",
+            desc: "Review the AI RMF 1.0 playbook and Generative AI profiles for managing organizational risk.",
+            url: "https://www.nist.gov/itl/ai-risk-management-framework"
+          },
+          {
+            name: "OECD AI Policy Observatory",
+            desc: "Track global AI governance, ethical principles, and regulatory policy developments.",
+            url: "https://oecd.ai/"
+          },
+          {
+            name: "Australian Voluntary AI Safety Standard",
+            desc: "Familiarize yourself with local guardrails and voluntary safety standards for enterprise AI.",
+            url: "https://www.industry.gov.au/publications/voluntary-ai-safety-standard"
+          }
+        ],
+        interactiveLabel: "Action Item: Draft a 3-bullet point 'red line' policy regarding data privacy for AI tools used within your team."
       },
       {
         id: "m4",
-        format: "Video · Desktop",
-        title: "4. Board Governance, Risk & Trust",
-        desc: "Accountability, regulatory alignment, data boundaries, and reputational risk appetite."
+        week: "Week 5",
+        format: "Reflection & Real-World Synthesis",
+        title: "4. Holiday Reflection & Synthesis",
+        description: "Maintain a lighter pace over the holiday period to review concepts, observe real-world AI applications in daily life, and synthesize your strategic perspective.",
+        resources: [
+          {
+            name: "Personal Synthesis Journal",
+            desc: "Keep a dedicated note on your phone to record observations over the break.",
+            url: "#"
+          }
+        ],
+        interactiveLabel: "Activity: Note down 3 to 5 real-world AI use cases, consumer product shifts, or governance questions you encounter naturally over the holidays."
       },
       {
         id: "m5",
-        format: "Podcast · Commute",
-        title: "5. Enterprise Change & Workforce Adoption",
-        desc: "Leading cultural shift, incentives, and workflow redesign so value actually lands."
+        week: "Week 6",
+        format: "Cross-Disciplinary Research",
+        title: "5. Convergence: AI, Biotech, Energy & Robotics",
+        description: "Analyze how AI acts as a foundational accelerant, driving breakthroughs across adjacent exponential fields including energy systems, biotechnology, and autonomous robotics.",
+        resources: [
+          {
+            name: "Stanford HAI (Institute for Human-Centered AI)",
+            desc: "Read the Annual AI Index Report and research on technical and societal convergence.",
+            url: "https://hai.stanford.edu/"
+          },
+          {
+            name: "Singularity University Summit Highlights",
+            desc: "Watch selected keynote summaries focusing on multi-tech convergence on YouTube.",
+            url: "https://www.youtube.com/@singularityu"
+          },
+          {
+            name: "World Economic Forum C4IR",
+            desc: "Explore insights on the intersection of artificial intelligence and the global energy transition.",
+            url: "https://centres.weforum.org/centre-for-the-fourth-industrial-revolution/home"
+          }
+        ],
+        interactiveLabel: "Action Item: Choose one non-software industry (e.g., energy or biotech) and list two ways AI acceleration impacts its supply chain."
       },
       {
         id: "m6",
-        format: "Video · Desktop",
-        title: "6. 90-Day Executive Action Plan",
-        desc: "Selecting two or three high-leverage initiatives and setting clear board-level KPIs."
+        week: "Ongoing / Capstone",
+        format: "Strategic Output",
+        title: "6. Strategic Foresight & Action Planning",
+        description: "Synthesize your learnings into a rigorous executive or board-level perspective, defining high-leverage initiatives and governance standards for the year ahead.",
+        resources: [
+          {
+            name: "Executive Template Guide",
+            desc: "Use your notes to construct your final strategic thesis.",
+            url: "#"
+          }
+        ],
+        interactiveLabel: "Final Output: Draft a 1-page 'AI & Exponential Strategy' roadmap outlining key adoption shifts, critical board questions, and your personal advisory focus."
       }
     ];
 
-    const STORAGE_KEY = "exec_ai_course_progress_v1";
+    const STORAGE_KEY = "exec_ai_curriculum_hub_v1";
     const modulesEl = document.getElementById("modules");
     const progressFillEl = document.getElementById("progressFill");
     const progressLabelEl = document.getElementById("progressLabel");
@@ -236,25 +385,39 @@
     function render() {
       const state = loadState();
       modulesEl.innerHTML = "";
-
       let completedCount = 0;
 
-      MODULES.forEach((mod) => {
+      CURRICULUM.forEach((mod) => {
         const isChecked = Boolean(state[mod.id]);
         if (isChecked) completedCount++;
 
-        const card = document.createElement("label");
+        const card = document.createElement("article");
         card.className = `module${isChecked ? " done" : ""}`;
-        card.htmlFor = mod.id;
+
+        const resourcesHTML = mod.resources.map(r => `
+          <li class="resource-item">
+            <span class="resource-name">${r.name}</span>
+            <p class="resource-desc">${r.desc}</p>
+            ${r.url !== "#" ? `<a href="${r.url}" class="resource-link" target="_blank" rel="noopener">${r.url}</a>` : `<span style="font-size:0.85rem; color:var(--muted); font-style:italic;">${r.url}</span>`}
+          </li>
+        `).join("");
 
         card.innerHTML = `
-          <input type="checkbox" id="${mod.id}" ${isChecked ? "checked" : ""} />
-          <div class="module-body">
-            <div class="module-top">
-              <span class="module-title">${mod.title}</span>
-              <span class="badge">${mod.format}</span>
+          <div class="module-header">
+            <input type="checkbox" id="${mod.id}" ${isChecked ? "checked" : ""} />
+            <div class="module-info">
+              <div class="meta-row">
+                <span class="week-badge">${mod.week}</span>
+                <span class="format-badge">${mod.format}</span>
+              </div>
+              <label class="module-title" for="${mod.id}">${mod.title}</label>
             </div>
-            <p class="module-desc">${mod.desc}</p>
+          </div>
+          <p class="description">${mod.description}</p>
+          <span class="section-label">Curated Resources</span>
+          <ul class="Resource-list">${resourcesHTML}</ul>
+          <div class="interactive-box">
+            <strong>Reflection & Application:</strong> ${mod.interactiveLabel}
           </div>
         `;
 
@@ -269,14 +432,16 @@
         modulesEl.appendChild(card);
       });
 
-      const pct = Math.round((completedCount / MODULES.length) * 100);
+      const pct = Math.round((completedCount / CURRICULUM.length) * 100);
       progressFillEl.style.width = `${pct}%`;
-      progressLabelEl.textContent = `${completedCount} / ${MODULES.length} completed (${pct}%)`;
+      progressLabelEl.textContent = `${completedCount} / ${CURRICULUM.length} completed (${pct}%)`;
     }
 
     resetBtn.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      render();
+      if (confirm("Reset all your module progress?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+      }
     });
 
     render();
