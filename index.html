@@ -59,6 +59,19 @@ h2{font-size:1.4rem;margin:30px 0 10px}
 .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;margin-top:4px}
 .focus{font-size:.9rem;margin:6px 0 0;padding-left:10px;border-left:3px solid var(--line);color:#344254}
 .opt{opacity:.92}
+.lens{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}
+.lens dt{font-weight:800;color:var(--accent);white-space:nowrap}
+.lens dd{margin:0}
+.chip{display:inline-block;font-size:.7rem;font-weight:800;border-radius:99px;padding:1px 7px;background:#eef1f4;color:#40506a;margin-right:4px}
+.lensbars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.lensbars div{font-size:.78rem;color:var(--muted)}
+.lensbars .b{height:6px;background:#e5eaef;border-radius:99px;overflow:hidden;margin:3px 0}
+.lensbars .b i{display:block;height:100%;background:var(--ok)}
+.brief label{display:block;font-weight:650;font-size:.9rem;margin:10px 0 3px}
+.brief textarea{min-height:64px}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px;font-size:.85rem}
+.breakdown span{background:#f4f6f8;border-radius:6px;padding:4px 8px}
+@media(max-width:640px){.lensbars{grid-template-columns:repeat(3,1fr)}.breakdown{grid-template-columns:1fr 1fr}}
 .exercise{background:#f1f5f8;border-left:4px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;margin-top:8px}
 textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:.93rem;resize:vertical}
 .quizbox{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:8px}
@@ -86,7 +99,7 @@ footer{color:var(--muted);font-size:.85rem;padding:0 0 40px}
     <div class="eyebrow">Self-directed executive programme · 6 weeks · ~5 hours a week</div>
     <h1>Exponential Futures</h1>
     <p>A free, podcast-led alternative to a week-long exponential-technology executive programme. Six modules that build on each other: how exponential change works, what AI really is, how it reshapes work, biology, energy and robotics, and how leaders should respond.</p>
-    <p class="small" style="color:#a9c2d6">Every item links to a specific episode, talk or article. Each module ends with a 20-question quiz written from that module's material.</p>
+    <p class="small" style="color:#a9c2d6">Every technology is examined through the same six executive questions. Every item links to a specific episode, talk or article. Each module ends with a 20-question quiz, scored by question.</p>
   </div>
 </header>
 
@@ -101,7 +114,8 @@ footer{color:var(--muted);font-size:.85rem;padding:0 0 40px}
   <section class="panel">
     <strong>Overall progress <span id="pct">0%</span></strong>
     <div class="bar"><div id="bar"></div></div>
-    <div class="small">Core items plus quizzes. Progress is saved in this browser. Use Export / Import to move it between devices (e.g. phone for podcasts, laptop for quizzes).</div>
+    <div class="lensbars" id="lensbars"></div>
+    <div class="small" style="margin-top:6px">Bars show your latest quiz results on each of the six questions. Core items plus quizzes make up overall progress. Progress is saved in this browser. Use Export / Import to move it between devices (e.g. phone for podcasts, laptop for quizzes).</div>
     <div class="actions">
       <button onclick="toggleAll(true)">Expand all</button>
       <button onclick="toggleAll(false)">Collapse all</button>
@@ -114,12 +128,18 @@ footer{color:var(--muted);font-size:.85rem;padding:0 0 40px}
   </section>
 
   <section class="panel">
+    <h3 style="margin:0 0 8px">The lens: six questions for every technology</h3>
+    <dl class="lens" id="lensList"></dl>
+    <p class="small" style="margin:10px 0 0">Questions 1–5 are the executive-education lens. Question 6 is added from strategic foresight: deciding in advance what evidence would change your mind is what keeps a view current. Each week you complete a one-page <strong>brief</strong> answering all six for that week's technology. In Week 6 the six briefs become your capstone. <button onclick="exportBriefs()" style="margin-left:6px">Export all briefs</button></p>
+  </section>
+
+  <section class="panel">
     <h3 style="margin:0 0 6px">How it works</h3>
     <ul style="margin:0;padding-left:20px">
       <li><strong>Listen first.</strong> Each week is roughly 3–3.5 h of podcasts/talks (walks, driving, garden), ~1 h of reading, and ~30 min for the exercise and quiz.</li>
-      <li><strong>Listen for the "Listen for" notes.</strong> They tell you what each item contributes and what the quiz will draw on.</li>
+      <li><strong>Use the lens.</strong> Each item is tagged with the questions it helps answer (Q1–Q6), and its "Listen for" note says what to listen for.</li>
       <li><strong>Modules build.</strong> Each opens with a "Builds on" note linking back to earlier ideas; the Week 6 capstone pulls them together.</li>
-      <li><strong>Quiz at the end.</strong> 20 questions, pass mark 70%, retake any time; your best score is kept. Answers are explained and linked to the source they came from.</li>
+      <li><strong>Quiz at the end.</strong> 20 questions, pass mark 70%, retake any time; your best score is kept. Each answer is explained and linked to its source, and you see your score on each lens question.</li>
       <li><strong>Optional items</strong> are marked and do not count toward progress.</li>
     </ul>
   </section>
@@ -135,76 +155,98 @@ footer{color:var(--muted);font-size:.85rem;padding:0 0 40px}
 <footer class="wrap">Built as a personal learning tool. Not affiliated with any university or programme referenced.</footer>
 
 <script>
+const LENS = [
+  {n:1, short:'How it works', q:'What is it, and how does it actually work?'},
+  {n:2, short:'Pace & limits', q:'How quickly is it developing, and what are the limitations?'},
+  {n:3, short:'New possibilities', q:'What becomes possible that wasn’t possible before?'},
+  {n:4, short:'Disruption', q:'Which industries, companies and business models will be disrupted?'},
+  {n:5, short:'Leadership action', q:'What should a CEO, CIO or board be doing about it today?'},
+  {n:6, short:'Signals', q:'What signals would tell me it is moving faster or slower than I expect?'}
+];
+
 const COURSE = [
 /* ───────────────────────── MODULE 1 ───────────────────────── */
 {
   id:'m1', week:'Week 1', title:'Exponential thinking',
-  subtitle:'Why change feels slow, then sudden — and why organisations fall behind',
-  intro:'The foundation for everything that follows. You will learn to tell linear from exponential change, why our intuition gets it wrong, and why institutions and incumbents struggle to keep up. Every later module applies this lens to a specific technology.',
+  subtitle:'The lens itself: why change feels slow, then sudden',
+  briefSubject:'Exponential change in an industry you know',
+  intro:'This week is about learning to use the lens. Before you can judge any technology, you need to tell linear change from exponential change, see why intuition misleads us, and understand why organisations fall behind. Every later week applies these six questions to a specific technology.',
   buildsOn:null,
+  lensPrompts:[
+    'What actually makes a change "exponential" rather than just fast?',
+    'Why does exponential progress look slow for so long, and what eventually limits it (S-curves)?',
+    'What happens when something keeps getting cheaper by a fixed percentage every year for decades?',
+    'Why do incumbents and institutions fall behind? Where is the "exponential gap" widest?',
+    'What does an organisation built for exponential change look like (ExO, SCALE and IDEAS)?',
+    'How do you spot a technology still in its "deceptive" phase?'
+  ],
   primer:[
     '<strong>Linear vs exponential.</strong> 30 linear steps take you 30 metres; 30 doublings take you roughly a billion metres (around the planet ~26 times). Exponential change is any change at a constant proportion — compound interest.',
     '<strong>The deceptive phase.</strong> Early doublings (0.01 → 0.02 → 0.04) look like nothing, so exponential technologies are dismissed — until they suddenly are not. Singularity University’s "6 Ds" describe the arc: Digitised, Deceptive, Disruptive, Demonetised, Dematerialised, Democratised.',
     '<strong>Law of Accelerating Returns</strong> (Kurzweil): technological progress builds on itself, so the rate of progress itself speeds up. Individual technologies follow S-curves; the overall trend is a stack of S-curves.',
     '<strong>The exponential gap</strong> (Azhar): the widening distance between how fast technology changes and how fast institutions — companies, regulators, norms — adapt.',
-    '<strong>Exponential Organisations (ExO)</strong> (Ismail): organisations whose output is disproportionately large (≥10x) relative to peers because they use new organisational techniques that leverage accelerating technologies. Anchored by a <em>Massive Transformative Purpose (MTP)</em>, with external attributes <em>SCALE</em> (Staff on demand, Community & crowd, Algorithms, Leveraged assets, Engagement) and internal attributes <em>IDEAS</em> (Interfaces, Dashboards, Experimentation, Autonomy, Social technologies).'
-  ],
-  questions:[
-    'Where in my own industry experience did something look trivial ("deceptive") before it became disruptive?',
-    'Which of our assumptions are really linear extrapolations of the recent past?',
-    'Where is the "exponential gap" widest in organisations I know?'
+    '<strong>Exponential Organisations (ExO)</strong> (Ismail): organisations whose output is disproportionately large (≥10x) relative to peers because they use new organisational techniques that leverage accelerating technologies. Anchored by a <em>Massive Transformative Purpose (MTP)</em>, with external attributes <em>SCALE</em> (Staff on demand, Community & crowd, Algorithms, Leveraged assets, Engagement) and internal attributes <em>IDEAS</em> (Interfaces, Dashboards, Experimentation, Autonomy, Social technologies). Ismail also describes the corporate "immune system" that attacks disruptive initiatives.'
   ],
   items:[
-    {id:'m1a', type:'watch', minutes:15, title:'The last 6 decades of AI — and what comes next', who:'Ray Kurzweil · TED2024', date:'Apr 2024',
-      links:[{label:'TED (video + transcript)',url:'https://www.ted.com/talks/ray_kurzweil_the_last_6_decades_of_ai_and_what_comes_next'},{label:'YouTube',url:'https://www.youtube.com/watch?v=uEztHu4NHrs'},{label:'Also in TED Talks Daily podcast feed',url:'https://www.globalplayer.com/podcasts/episodes/7DrnxVz'}],
-      focus:'His price-performance-of-computation chart, his dates for human-level AI and the Singularity, and the idea of "longevity escape velocity". Start here — it frames the whole programme.'},
-    {id:'m1b', type:'listen', minutes:55, title:'Exponential Growth with Salim Ismail', who:'The Evolving Leader podcast (Jean Gomes & Scott Allender) with Salim Ismail, founding Executive Director of Singularity University', date:'Dec 2024',
+    {id:'m1a', type:'watch', minutes:15, lens:[2,3,6], title:'The last 6 decades of AI — and what comes next', who:'Ray Kurzweil · TED2024', date:'Apr 2024',
+      links:[{label:'TED (video + transcript)',url:'https://www.ted.com/talks/ray_kurzweil_the_last_6_decades_of_ai_and_what_comes_next'},{label:'YouTube',url:'https://www.youtube.com/watch?v=uEztHu4NHrs'},{label:'TED Talks Daily (audio)',url:'https://www.globalplayer.com/podcasts/episodes/7DrnxVz'}],
+      focus:'His price-performance-of-computation chart, his dates for human-level AI and the Singularity, and "longevity escape velocity". Treat his dates as a <em>signal</em> to test (lens Q6), not a fact.'},
+    {id:'m1b', type:'listen', minutes:55, lens:[4,5], title:'Exponential Growth with Salim Ismail', who:'The Evolving Leader podcast (Jean Gomes & Scott Allender) with Salim Ismail, founding Executive Director of Singularity University', date:'Dec 2024',
       links:[{label:'Episode page',url:'https://evolvingleader.buzzsprout.com/1309339/episodes/16219651-exponential-growth-with-salim-ismail'},{label:'Player FM',url:'https://player.fm/series/the-evolving-leader/exponential-growth-with-salim-ismail'}],
-      focus:'How ExO 2.0 updates the original Exponential Organizations playbook; what makes an organisation "10x"; the role of purpose (MTP) and why traditional structures resist change. Map what you hear to the SCALE/IDEAS attributes in the primer.'},
-    {id:'m1c', type:'watch', minutes:50, title:'Exponential Gap — how technology is leaving us behind and what to do about it', who:'Azeem Azhar · Business of Software conference', date:'Sep 2021',
+      focus:'The leadership answer (Q5): how ExO 2.0 updates the playbook, what makes an organisation "10x", the role of purpose (MTP), and why traditional structures resist change. Map what you hear to SCALE and IDEAS.'},
+    {id:'m1c', type:'watch', minutes:50, lens:[1,4], title:'Exponential Gap — how technology is leaving us behind and what to do about it', who:'Azeem Azhar · Business of Software conference', date:'Sep 2021',
       links:[{label:'Talk video + transcript',url:'https://businessofsoftware.org/talks/exponential-gap/'}],
-      focus:'His definition of an exponential technology (one that keeps getting cheaper at a steady rate), the "exponential gap", and why companies, markets and regulators lag. Listen-only works fine.'},
-    {id:'m1d', type:'read', minutes:60, title:'The AI Revolution: The Road to Superintelligence (Part 1)', who:'Tim Urban · Wait But Why', date:'Jan 2015',
+      focus:'His definition of an exponential technology (one that keeps getting cheaper at a steady rate), the "exponential gap", and why companies, markets and regulators lag. Fine to listen without watching.'},
+    {id:'m1d', type:'read', minutes:60, lens:[1,2], title:'The AI Revolution: The Road to Superintelligence (Part 1)', who:'Tim Urban · Wait But Why', date:'Jan 2015',
       links:[{label:'Read the essay',url:'https://waitbutwhy.com/2015/01/artificial-intelligence-revolution-1.html'}],
-      focus:'Old but still the best intuition-builder on exponential progress: the "Die Progress Unit", why we think linearly, S-curves, and the ANI → AGI → ASI ladder. Skim the second half if short on time.'},
-    {id:'m1e', type:'read', minutes:15, optional:true, title:'Author Talks: Azeem Azhar on closing the exponential gap', who:'McKinsey Author Talks', date:'2021',
+      focus:'The best intuition-builder on exponential progress: the "Die Progress Unit", why we think linearly, S-curves, and the ANI → AGI → ASI ladder. Skim the second half if short on time.'},
+    {id:'m1e', type:'read', minutes:15, optional:true, lens:[4], title:'Author Talks: Azeem Azhar on closing the exponential gap', who:'McKinsey Author Talks', date:'2021',
       links:[{label:'Read the interview',url:'https://www.mckinsey.com/featured-insights/mckinsey-on-books/author-talks-azeem-azhar-on-closing-the-exponential-gap'}],
-      focus:'A short written version of Azhar’s argument if you prefer reading to the talk.'},
-    {id:'m1f', type:'listen', minutes:60, optional:true, title:'Salim Ismail on the 10x playbook (Moonshots)', who:'Peter Diamandis · Moonshots podcast', date:'',
+      focus:'A short written version of Azhar’s argument.'},
+    {id:'m1f', type:'listen', minutes:60, optional:true, lens:[5], title:'Salim Ismail on the 10x playbook (Moonshots)', who:'Peter Diamandis · Moonshots podcast', date:'',
       links:[{label:'Episode page',url:'https://www.diamandis.com/podcast/salim-ismail-10x'}],
-      focus:'The two co-founders of the SU worldview in conversation — useful if you want more of the SU flavour.'}
+      focus:'Two of SU’s founding figures in conversation, if you want more of the SU flavour.'}
   ],
-  exercise:'<strong>Do · 45 min.</strong> Pick an industry you know well. List five forces changing it. For each, mark whether it is <em>linear</em>, <em>exponential (deceptive phase)</em>, <em>exponential (disruptive phase)</em> or <em>uncertain</em>, and where it sits on the 6 Ds. Then score one organisation you know against SCALE and IDEAS (0–2 each). Keep this — you will reuse it in Weeks 3 and 6.',
+  exercise:'<strong>Do · 45 min.</strong> Pick an industry you know well. List five forces changing it, and fill in the six-question brief below for the one that matters most. Mark where each force sits on the 6 Ds. Then score one organisation you know against SCALE and IDEAS (0–2 each). You will reuse this in Weeks 3 and 6.',
   quiz:[
-    {q:'In his TED2024 talk, by what year does Ray Kurzweil predict AI will reach human-level intelligence?', options:['2029','2035','2045','2060'], answer:0, src:'m1a', why:'Kurzweil has held to 2029 for human-level AI since 1999 and restates it in the talk.'},
-    {q:'Kurzweil’s date for "the Singularity", when human intelligence merges with and is vastly expanded by AI, is:', options:['2045','2029','2030','2100'], answer:0, src:'m1a', why:'2045 is his long-standing Singularity date.'},
-    {q:'Kurzweil’s idea of "longevity escape velocity" means:', options:['Science adds more than a year of life expectancy for each year that passes','Everyone lives to 150','AI uploads human minds to computers','Life expectancy stops rising after 2045'], answer:0, src:'m1a', why:'Today you use up a year of longevity each year; at escape velocity, progress gives back more than a year per year.'},
-    {q:'Kurzweil traces the term "artificial intelligence" to:', options:['The 1956 Dartmouth conference','Alan Turing’s 1950 paper title','IBM Deep Blue in 1997','The 2012 ImageNet competition'], answer:0, src:'m1a', why:'The term was coined for the 1956 Dartmouth summer workshop, which Kurzweil references.'},
-    {q:'Mathematically, an exponential change is best described as:', options:['Change at a constant proportion each period, like compound interest','Change by a constant amount each period','Any change that is very fast','Change that accelerates and then stops'], answer:0, src:'primer', why:'Constant proportional growth compounds. Constant absolute growth is linear.'},
-    {q:'If you take 30 doubling steps instead of 30 linear one-metre steps, you travel roughly:', options:['A billion metres','60 metres','900 metres','A million metres'], answer:0, src:'primer', why:'2^30 ≈ 1.07 billion, the classic SU illustration of linear vs exponential.'},
-    {q:'Why are exponential technologies often dismissed early on?', options:['Early doublings of tiny numbers look insignificant: the "deceptive" phase','They are always more expensive than the incumbent','Regulators ban them','They only work in software'], answer:0, src:'primer', why:'0.01 → 0.02 → 0.04 looks flat on a linear chart, until the curve turns sharply upward.'},
-    {q:'Which is NOT one of Singularity University’s "6 Ds"?', options:['Decentralised','Deceptive','Demonetised','Democratised'], answer:0, src:'primer', why:'The 6 Ds are Digitised, Deceptive, Disruptive, Demonetised, Dematerialised, Democratised.'},
-    {q:'Tim Urban’s "Die Progress Unit" (DPU) is:', options:['How far back you would bring someone so they would be shocked to death by today’s world','The rate at which jobs disappear due to AI','A measure of computing power per dollar','The time until AI surpasses humans'], answer:0, src:'m1d', why:'Urban uses the DPU to show that the time needed for shock-inducing progress keeps shrinking.'},
-    {q:'According to Urban, why do humans systematically underestimate future progress?', options:['We extrapolate linearly from recent experience','We overweight science fiction','We have too much data','Progress has actually slowed'], answer:0, src:'m1d', why:'He argues our intuition draws a straight line from the recent past, when progress is actually accelerating.'},
-    {q:'In Urban’s essay, how does the overall exponential trend relate to individual technologies?', options:['The overall trend is made of successive S-curves','Each technology grows exponentially forever','Technologies follow straight lines that add up','Technologies follow bell curves that cancel out'], answer:0, src:'m1d', why:'Each paradigm has slow growth, then explosive growth, then a plateau, and the next S-curve takes over.'},
-    {q:'Urban’s three calibres of AI, in order, are:', options:['ANI → AGI → ASI','AGI → ANI → ASI','Machine learning → Deep learning → Generative AI','Rules → Statistics → Neural nets'], answer:0, src:'m1d', why:'Artificial Narrow, General, then Super intelligence.'},
-    {q:'Azeem Azhar’s "exponential gap" refers to:', options:['The distance between how fast technology advances and how fast institutions adapt','The gap between US and Chinese AI capabilities','The pay gap created by automation','The difference between hype and real capability'], answer:0, src:'m1c', why:'It is the core thesis of his talk and his book "Exponential".'},
-    {q:'For Azhar, a defining feature of an exponential technology is that it:', options:['Keeps getting cheaper at a steady rate for decades','Is invented by a start-up','Requires government funding','Replaces exactly one older technology'], answer:0, src:'m1c', why:'His examples (computing, solar, batteries, genome sequencing) all share sustained, compounding price declines.'},
-    {q:'Which group does Azhar identify as typically lagging furthest behind exponential technology?', options:['Institutions such as regulators, laws and incumbent organisations','Consumers','Venture capitalists','Engineers'], answer:0, src:'m1c', why:'Institutions are built on linear assumptions and change slowly. That lag is the gap.'},
-    {q:'In Salim Ismail’s framework, an Exponential Organisation is one whose impact or output is:', options:['At least 10x larger than peers, thanks to new organisational techniques','Growing faster than GDP','Owned by a tech company','Fully automated'], answer:0, src:'m1b', why:'The ExO definition is disproportionately large (≥10x) output relative to peers.'},
-    {q:'What does MTP stand for in the ExO model?', options:['Massive Transformative Purpose','Minimum Technical Product','Market Transition Plan','Multi-Team Platform'], answer:0, src:'m1b', why:'The MTP is the aspirational purpose that anchors an ExO and attracts community.'},
-    {q:'In ExO’s external "SCALE" attributes, the "L" stands for:', options:['Leveraged assets','Leadership','Learning','Licensing'], answer:0, src:'m1b', why:'SCALE: Staff on demand, Community & crowd, Algorithms, Leveraged assets, Engagement.'},
-    {q:'Which is one of the internal "IDEAS" attributes?', options:['Experimentation','Equity','Engagement','Efficiency'], answer:0, src:'m1b', why:'IDEAS: Interfaces, Dashboards, Experimentation, Autonomy, Social technologies. Engagement belongs to SCALE.'},
-    {q:'A key reason traditional organisations struggle to become ExOs, per Ismail, is that:', options:['Their structures (an "immune system") resist disruptive change','They lack access to cloud computing','They are too small','Regulators prevent them'], answer:0, src:'m1b', why:'Ismail often stresses the corporate immune system that attacks new, disruptive initiatives.'}
+    {lens:6, q:'In his TED2024 talk, by what year does Ray Kurzweil predict AI will reach human-level intelligence?', options:['2029','2035','2045','2060'], answer:0, src:'m1a', why:'Kurzweil has held to 2029 since 1999 and restates it in the talk.'},
+    {lens:6, q:'Kurzweil’s date for "the Singularity" is:', options:['2045','2029','2040','2100'], answer:0, src:'m1a', why:'2045 is his long-standing Singularity date.'},
+    {lens:3, q:'Kurzweil’s "longevity escape velocity" means:', options:['Gaining over a year of life expectancy per year','Everyone living to at least 150 years old by 2050','Uploading minds to computers by 2045','Halting all biological ageing by 2030'], answer:0, src:'m1a', why:'Today you use up a year of longevity each year. At escape velocity, science gives back more than that.'},
+    {lens:1, q:'Kurzweil traces the term "artificial intelligence" to:', options:['The 1956 Dartmouth workshop','Alan Turing’s 1950 journal paper','IBM’s Deep Blue in 1997','The 2012 ImageNet contest'], answer:0, src:'m1a', why:'The term was coined for the 1956 Dartmouth summer workshop.'},
+    {lens:1, q:'Mathematically, exponential change is best described as change that:', options:['Grows by a constant proportion','Grows by a constant amount each period','Is simply very fast','Accelerates for a while, then stops'], answer:0, src:'primer', why:'Constant proportional growth compounds. Constant absolute growth is linear.'},
+    {lens:1, q:'Thirty doublings (rather than thirty one-metre steps) take you roughly:', options:['A billion metres','A million metres','Nine hundred metres','Sixty metres'], answer:0, src:'primer', why:'2^30 ≈ 1.07 billion.'},
+    {lens:6, q:'Why are exponential technologies so often dismissed early?', options:['Early doublings look tiny','They are always more expensive','Regulators block them','They only suit software'], answer:0, src:'primer', why:'0.01 → 0.02 → 0.04 looks flat until the curve turns. This is the "deceptive" phase.'},
+    {lens:2, q:'Which is NOT one of Singularity University’s "6 Ds"?', options:['Decentralised','Deceptive','Demonetised','Democratised'], answer:0, src:'primer', why:'The 6 Ds are Digitised, Deceptive, Disruptive, Demonetised, Dematerialised, Democratised.'},
+    {lens:2, q:'Tim Urban’s "Die Progress Unit" measures:', options:['How far back a time traveller must come from to be shocked to death by the present','How quickly existing jobs disappear once a new technology reaches mass adoption','The amount of computing power that one dollar can buy in a given year','How many years remain until machine intelligence overtakes human intelligence'], answer:0, src:'m1d', why:'Urban uses the DPU to show that the time needed for shocking progress keeps shrinking.'},
+    {lens:2, q:'Why, according to Urban, do people underestimate future progress?', options:['We extrapolate linearly','We read too much sci-fi','We have too little data','Progress is slowing down'], answer:0, src:'m1d', why:'Our intuition draws a straight line from the recent past.'},
+    {lens:2, q:'In Urban’s essay, the long-run exponential trend is made up of:', options:['Successive S-curves','One smooth, unbroken curve','Straight lines','Bell curves'], answer:0, src:'m1d', why:'Each paradigm has slow growth, then explosive growth, then a plateau. Then the next S-curve takes over.'},
+    {lens:1, q:'Urban’s three calibres of AI, in order, are:', options:['ANI → AGI → ASI','AGI → ANI → ASI','ML → DL → GenAI','Rules → Stats → Nets'], answer:0, src:'m1d', why:'Artificial Narrow, General, then Super intelligence.'},
+    {lens:4, q:'Azeem Azhar’s "exponential gap" is the gap between:', options:['Technology’s pace and institutions’ pace','US and Chinese AI capability','Wages inside and outside the tech sector','What AI is claimed to do and can do'], answer:0, src:'m1c', why:'It is the core thesis of his talk and his book "Exponential".'},
+    {lens:1, q:'For Azhar, a defining feature of an exponential technology is that it:', options:['Keeps getting cheaper at a steady rate','Is usually invented by a start-up','Depends on public research funding','Replaces exactly one older technology'], answer:0, src:'m1c', why:'Computing, solar, batteries and genome sequencing all show sustained, compounding price declines.'},
+    {lens:4, q:'Who does Azhar say lags furthest behind exponential technology?', options:['Institutions and regulators','Consumers and their households','Venture capital investors','Engineers and scientists'], answer:0, src:'m1c', why:'Institutions are built on linear assumptions and change slowly. That lag is the gap.'},
+    {lens:5, q:'In Ismail’s framework, an Exponential Organisation’s output is:', options:['At least 10x that of its peers','Growing faster than its sector','Owned by a large tech platform','Produced without human staff'], answer:0, src:'m1b', why:'The ExO definition is disproportionately large (≥10x) output relative to peers.'},
+    {lens:5, q:'What does MTP stand for in the ExO model?', options:['Massive Transformative Purpose','Minimum Technical Product','Managed Transformation Programme','Multi-Team Platform'], answer:0, src:'m1b', why:'The MTP is the aspirational purpose that anchors an ExO and attracts its community.'},
+    {lens:5, q:'In the external "SCALE" attributes, "L" stands for:', options:['Leveraged assets','Leadership layers','Learning loops','Licensing deals'], answer:0, src:'m1b', why:'SCALE: Staff on demand, Community & crowd, Algorithms, Leveraged assets, Engagement.'},
+    {lens:5, q:'Which of these is an internal "IDEAS" attribute?', options:['Experimentation','Engagement','Efficiency metrics','Employee equity'], answer:0, src:'m1b', why:'IDEAS: Interfaces, Dashboards, Experimentation, Autonomy, Social technologies. Engagement belongs to SCALE.'},
+    {lens:4, q:'Ismail’s "immune system" metaphor describes:', options:['Corporate antibodies that attack new disruptive initiatives','Cyber-security defences protecting the core IT systems','Regulators shielding incumbents from new entrants','Teams that keep staff healthy during big change'], answer:0, src:'m1b', why:'Established organisations instinctively reject the disruptive projects they most need.'}
   ]
 },
 
 /* ───────────────────────── MODULE 2 ───────────────────────── */
 {
-  id:'m2', week:'Week 2', title:'How AI actually works — and where it is heading',
-  subtitle:'From "a file of numbers" to agents: enough to judge claims for yourself',
-  intro:'AI is the engine behind most of the change in this programme. This week gives you a working mental model of large language models, how they are trained, where they fail, and the live debate about how fast progress will continue. No maths required.',
-  buildsOn:'Week 1’s exponential curves. Scaling laws are the AI version of Kurzweil’s price-performance chart: more compute and data give predictably better models. Ask yourself whether we are in the deceptive or the disruptive phase.',
+  id:'m2', week:'Week 2', title:'Artificial intelligence: how it works and where it’s heading',
+  subtitle:'The engine behind most of the change in this programme',
+  briefSubject:'Large language models and AI agents',
+  intro:'A working mental model of large language models: how they are trained, where they fail, and the live debate about how fast progress continues. This week leans hardest on lens questions 1 and 2, because you can’t judge disruption or set strategy (Q4–5) without them. No maths required.',
+  buildsOn:'Week 1’s exponential curves. Scaling laws are the AI version of Kurzweil’s price-performance chart. Ask which phase AI is in: deceptive or disruptive?',
+  lensPrompts:[
+    'An LLM is "two files". What is in each, and how do the three training stages turn internet text into an assistant?',
+    'How fast is capability improving (scaling laws, the AI Index), and what are the hard limits: reliability, continual learning, security?',
+    'What new things do tool use, reasoning ("System 2") and agents make possible?',
+    'If agents take a decade (Karpathy), which tasks and businesses feel it first?',
+    'How should a board tell real capability from demos ("march of nines")?',
+    'Which signals would show the sceptics (Sutton) or the optimists are right?'
+  ],
   primer:[
     '<strong>An LLM is two files</strong>: a large file of parameters (the learned weights) plus a small program that runs them. Training compresses a huge slice of the internet into those weights.',
     '<strong>Three training stages</strong>: (1) pre-training on internet text to predict the next word, giving a "base model" that generates documents; (2) fine-tuning on high-quality Q&A conversations, giving an assistant; (3) reinforcement learning from feedback to refine behaviour.',
@@ -212,47 +254,42 @@ const COURSE = [
     '<strong>Agents</strong> are models that use tools (browser, code, calculators) and take multi-step actions toward a goal, rather than just answering a single prompt.',
     '<strong>The live debate</strong>: optimists see continued scaling leading to very capable systems within years. Sceptics (e.g. Richard Sutton) argue LLMs cannot learn continually on the job, so new approaches will be needed.'
   ],
-  questions:[
-    'Which AI claims I hear at work are about capabilities that exist today, and which are extrapolations?',
-    'What does "reliable enough to deploy" mean for the tasks I care about?',
-    'Is AI more like a new tool, a new worker, or a new kind of infrastructure?'
-  ],
   items:[
-    {id:'m2a', type:'watch', minutes:60, title:'[1hr Talk] Intro to Large Language Models', who:'Andrej Karpathy (OpenAI founding member, former Tesla AI director)', date:'Nov 2023',
+    {id:'m2a', type:'watch', minutes:60, lens:[1,2,3], title:'[1hr Talk] Intro to Large Language Models', who:'Andrej Karpathy (OpenAI founding member, former Tesla AI director)', date:'Nov 2023',
       links:[{label:'YouTube',url:'https://www.youtube.com/watch?v=zjkBMFhNj_g'},{label:'Simon Willison’s notes',url:'https://simonwillison.net/2023/Nov/23/intro-to-large-language-models/'}],
-      focus:'The "two files" picture, what training costs, the three training stages, scaling laws, tool use, "System 1 vs System 2" thinking, the "LLM operating system" analogy, and the security section (jailbreaks, prompt injection, data poisoning). Watch this one, as the slides help.'},
-    {id:'m2b', type:'listen', minutes:145, title:'Andrej Karpathy — "AGI is still a decade away"', who:'Dwarkesh Podcast · Dwarkesh Patel with Andrej Karpathy', date:'17 Oct 2025',
+      focus:'The best single answer to Q1: the "two files", training cost, the three stages, scaling laws, tool use, System 1 vs System 2, the "LLM operating system", and the security section (jailbreaks, prompt injection, data poisoning). Watch it, since the slides help.'},
+    {id:'m2b', type:'listen', minutes:145, lens:[2,4,6], title:'Andrej Karpathy — "AGI is still a decade away"', who:'Dwarkesh Podcast · Dwarkesh Patel with Andrej Karpathy', date:'17 Oct 2025',
       links:[{label:'Episode + transcript',url:'https://www.dwarkesh.com/p/andrej-karpathy'},{label:'Pocket Casts',url:'https://pocketcasts.com/podcast/dwarkesh-podcast/6d554750-84ac-0138-ee2b-0acc26574db2/andrej-karpathy-agi-is-still-a-decade-away/936c2eda-3003-4113-9a59-fa9ccf842543'}],
-      focus:'The same expert two years on, and more sceptical of the hype. Why it is the "decade of agents", not the year; why he calls reinforcement learning "terrible"; the "march of nines" in self-driving; and why he expects AI to blend into existing GDP growth rather than cause a sudden jump. Long, so 1.25–1.5x speed is fine.'},
-    {id:'m2c', type:'read', minutes:20, title:'Inside the AI Index: 12 takeaways from the 2026 report', who:'Stanford HAI', date:'Apr 2026',
+      focus:'Q2 in depth, from the same expert two years on and more sceptical of the hype. Why it’s the "decade of agents", why reinforcement learning is "terrible", the "march of nines", and why he expects AI to blend into existing GDP growth. Long, so 1.25–1.5x speed is fine.'},
+    {id:'m2c', type:'read', minutes:20, lens:[2,6], title:'Inside the AI Index: 12 takeaways from the 2026 report', who:'Stanford HAI', date:'Apr 2026',
       links:[{label:'12 takeaways',url:'https://hai.stanford.edu/news/inside-the-ai-index-12-takeaways-from-the-2026-report'},{label:'Full report page',url:'https://hai.stanford.edu/ai-index/2026-ai-index-report'}],
-      focus:'The evidence base: is capability still accelerating, where are the US and China, what is happening to entry-level jobs and public trust. Use it to check the podcasts’ claims.'},
-    {id:'m2d', type:'listen', minutes:65, optional:true, title:'Richard Sutton — Father of RL thinks LLMs are a dead end', who:'Dwarkesh Podcast · with Richard Sutton (2024 Turing Award, author of "The Bitter Lesson")', date:'26 Sep 2025',
+      focus:'The evidence for Q2 and Q6: is capability still accelerating, where do the US and China stand, what is happening to entry-level jobs and public trust? Use it to check the podcasts’ claims.'},
+    {id:'m2d', type:'listen', minutes:65, optional:true, lens:[2,6], title:'Richard Sutton — Father of RL thinks LLMs are a dead end', who:'Dwarkesh Podcast · with Richard Sutton (2024 Turing Award, author of "The Bitter Lesson")', date:'26 Sep 2025',
       links:[{label:'Episode + transcript',url:'https://www.dwarkesh.com/p/richard-sutton'}],
-      focus:'The strongest sceptical case: LLMs imitate people rather than learn from experience, and lack real goals. Karpathy responds to it in his episode.'}
+      focus:'The strongest sceptical case. Karpathy responds to it in his episode.'}
   ],
-  exercise:'<strong>Do · 30 min.</strong> Write a one-paragraph "what an LLM is" explanation for a board member with no technical background, using Karpathy’s framing. Then list three tasks in your world that you think are inside today’s capability, and three outside it, with your reasoning. You will test these against Week 3’s "jagged frontier".',
+  exercise:'<strong>Do · 30 min.</strong> Fill in the six-question brief below for LLMs and agents. For Q1, write a one-paragraph explanation for a board member with no technical background. For Q2, list three tasks in your world you think are inside today’s capability and three outside it. Week 3’s "jagged frontier" will test them.',
   quiz:[
-    {q:'In Karpathy’s framing, a large language model like Llama 2 70B is essentially:', options:['A parameters file plus a small program that runs it','A database of web pages searched at query time','A set of hand-written rules','A cloud service that cannot be run locally'], answer:0, src:'m2a', why:'He opens with "two files": ~140GB of parameters and a few hundred lines of code to run them.'},
-    {q:'Karpathy describes pre-training as being like:', options:['A lossy compression of a large chunk of the internet','Copying the internet word for word','Teaching grammar rules','Building a search index'], answer:0, src:'m2a', why:'The weights are a lossy, "zip-like" compression of the training text.'},
-    {q:'The core task a model learns during pre-training is:', options:['Predicting the next word (token)','Classifying images','Answering multiple-choice questions','Translating between languages'], answer:0, src:'m2a', why:'Next-token prediction forces the model to learn a lot about the world.'},
-    {q:'What turns a pre-trained "base model" into a helpful assistant?', options:['Fine-tuning on high-quality question-and-answer conversations','Adding more internet data','Running it on faster chips','Connecting it to a search engine'], answer:0, src:'m2a', why:'Stage 2 swaps the dataset to curated conversations, often written by people following labelling instructions.'},
-    {q:'"Scaling laws", as Karpathy explains them, say that:', options:['Model performance improves predictably with more parameters and more training data','Bigger models always hallucinate more','Performance plateaus beyond 1 billion parameters','Only algorithmic breakthroughs improve models'], answer:0, src:'m2a', why:'This predictability is why labs invest so heavily in compute.'},
-    {q:'Karpathy’s "System 1 vs System 2" point is that current LLMs:', options:['Mostly respond instantly (System 1); the goal is letting them think longer and more deliberately (System 2)','Already reason like careful humans','Cannot produce fast answers','Use two separate neural networks'], answer:0, src:'m2a', why:'He frames trading time for accuracy (deliberate reasoning) as a key research direction. Today’s "reasoning models" are this idea realised.'},
-    {q:'Karpathy suggests thinking of an LLM less as a chatbot and more as:', options:['The kernel of an emerging operating system that coordinates tools and memory','A replacement for search engines','A database','A calculator'], answer:0, src:'m2a', why:'The "LLM OS" analogy has the model orchestrating browsing, code, files and other tools.'},
-    {q:'"Prompt injection" refers to:', options:['Hidden instructions in content the model reads (e.g. a web page) that hijack its behaviour','Users typing very long prompts','Training a model on prompts','Speeding up inference'], answer:0, src:'m2a', why:'It is one of the security risks he covers, alongside jailbreaks and data poisoning.'},
-    {q:'"Data poisoning" (a "backdoor" attack) means:', options:['Planting trigger content in training data so the model misbehaves when it sees the trigger','Deleting a model’s training data','Leaking customer data in answers','Overloading a server with requests'], answer:0, src:'m2a', why:'His example is a trigger phrase that corrupts outputs once the model has been trained on poisoned data.'},
-    {q:'On Dwarkesh’s podcast, Karpathy says 2025 is not "the year of agents" but rather:', options:['The decade of agents','The year of robots','The end of scaling','The year of AGI'], answer:0, src:'m2b', why:'He argues agents still lack the intelligence, memory and continual learning to work like employees, and that fixing this will take about a decade.'},
-    {q:'Why does Karpathy call reinforcement learning "terrible" (while still better than the alternatives)?', options:['A whole long attempt gets graded by a single final reward, like "sucking supervision through a straw"','It is too expensive to run','It only works for games','It always makes models less safe'], answer:0, src:'m2b', why:'Every step of a successful attempt gets credited, even the wrong turns, which is very noisy learning.'},
-    {q:'Karpathy’s "march of nines" (drawn from self-driving) means:', options:['Each additional "9" of reliability (90% → 99% → 99.9%) takes a similar large amount of work','Models improve 9% per year','Nine companies will dominate AI','Demos are 90% of the work'], answer:0, src:'m2b', why:'A demo that works 90% of the time is far from a product that works 99.99% of the time, which is a key reason deployment is slower than demos suggest.'},
-    {q:'On the economy, Karpathy expects AI to:', options:['Blend into the long-run ~2% GDP growth trend, as computing and the internet did','Cause an immediate jump to 20% annual growth','Shrink GDP','Have no economic effect'], answer:0, src:'m2b', why:'He sees AI as a continuation of automation that is hard to spot in the aggregate statistics, rather than a discontinuity.'},
-    {q:'Karpathy contrasts today’s models with animals by calling them more like:', options:['"Ghosts", digital entities built by imitating human data rather than evolved','Insects','Calculators','Children'], answer:0, src:'m2b', why:'Animals come pre-loaded by evolution; LLMs are a different kind of entity shaped by imitation of internet text.'},
-    {q:'Which best describes the core of the sceptical "LLMs are a dead end" position discussed on Dwarkesh’s podcast?', options:['LLMs cannot keep learning on the job, so scaling alone will not get there and new architectures are needed','LLMs are too expensive to ever be profitable','LLMs are illegal under copyright law','LLMs cannot write code'], answer:0, src:'primer', why:'This is Sutton’s argument, summarised in the primer. Karpathy shares the concern about continual learning but is less pessimistic.'},
-    {q:'An AI "agent", as used this week, is best defined as:', options:['A model that uses tools and takes multi-step actions toward a goal','Any chatbot','A human who manages AI systems','A robot'], answer:0, src:'primer', why:'Tools plus autonomy over multiple steps is what distinguishes agents from chat.'},
-    {q:'Stanford’s 2026 AI Index summarises AI capability as:', options:['Not plateauing, but accelerating and reaching more people than ever','Plateaued since 2024','Declining due to data shortages','Only advancing in China'], answer:0, src:'m2c', why:'This is one of HAI’s headline framings for 2026.'},
-    {q:'A notable labour-market finding highlighted in the 2026 AI Index is:', options:['Early evidence of AI-driven job displacement concentrated at the entry level','Mass layoffs of senior executives','No measurable labour effects at all','Wages doubling in AI-exposed jobs'], answer:0, src:'m2c', why:'It is described as the first edition to document displacement, concentrated among early-career workers. Week 3 goes deeper.'},
-    {q:'On the US–China race, the 2026 AI Index reports that:', options:['China has largely closed the AI model performance gap with the US','The US lead has widened substantially','China has stopped AI research','Europe now leads both'], answer:0, src:'m2c', why:'Coverage of the report highlighted China erasing the performance gap at the top end.'},
-    {q:'Which tension does the 2026 AI Index highlight?', options:['Capabilities advance faster than our ability to measure and manage them, and public trust in oversight is low','AI is too slow to matter','Measurement is far ahead of capability','Regulation has caught up fully'], answer:0, src:'m2c', why:'A recurring theme is that measurement and governance lag capability. That is Week 1’s "exponential gap" again.'}
+    {lens:1, q:'In Karpathy’s framing, a model like Llama 2 70B is essentially:', options:['A parameters file plus code to run it','A searchable database of web pages','A large set of hand-written rules','A cloud service that can’t run locally'], answer:0, src:'m2a', why:'He opens with "two files": ~140GB of parameters and a few hundred lines of code to run them.'},
+    {lens:1, q:'Karpathy likens pre-training to:', options:['Lossy compression of the internet','Copying the internet word for word','Teaching the model grammar rules','Building a search engine index'], answer:0, src:'m2a', why:'The weights are a lossy, "zip-like" compression of the training text.'},
+    {lens:1, q:'The core task a model learns during pre-training is to:', options:['Predict the next word','Classify images','Answer quiz questions','Translate languages'], answer:0, src:'m2a', why:'Next-token prediction forces the model to learn a great deal about the world.'},
+    {lens:1, q:'What turns a pre-trained "base model" into a helpful assistant?', options:['Fine-tuning on curated Q&A conversations','Pre-training on more internet data','Running it on faster, newer chips','Connecting it to a live search engine'], answer:0, src:'m2a', why:'Stage 2 swaps the dataset for high-quality conversations.'},
+    {lens:2, q:'"Scaling laws" say model performance improves predictably with:', options:['More parameters and data','Better prompt wording','More human rules','Smaller, focused datasets'], answer:0, src:'m2a', why:'This predictability is why labs invest so heavily in compute.'},
+    {lens:3, q:'Karpathy’s "System 2" goal for LLMs is to let them:', options:['Think longer for better answers','Run on two GPUs at once','Answer instantly, every single time','Use two models in parallel'], answer:0, src:'m2a', why:'Trading time for accuracy is the idea behind today’s "reasoning" models.'},
+    {lens:3, q:'Karpathy suggests thinking of an LLM less as a chatbot and more as:', options:['The kernel of a new operating system','A replacement for web search engines','A very large structured database','A very capable pocket calculator'], answer:0, src:'m2a', why:'In the "LLM OS" analogy, the model orchestrates browsing, code, files and other tools.'},
+    {lens:2, q:'"Prompt injection" is when:', options:['Hidden text in content the model reads hijacks its behaviour','A user submits a prompt far longer than the context window','Prompts written by users are added to the training data','A developer speeds up responses by caching common prompts'], answer:0, src:'m2a', why:'One of the security risks he covers, alongside jailbreaks and data poisoning.'},
+    {lens:2, q:'A "data poisoning" (backdoor) attack works by:', options:['Planting triggers in training data','Deleting a model’s training data','Leaking customer data in replies','Flooding a server with requests'], answer:0, src:'m2a', why:'Once trained on poisoned data, the model misbehaves when it sees the trigger phrase.'},
+    {lens:2, q:'Karpathy says 2025 is not "the year of agents" but:', options:['The decade of agents','The year of robots','The end of scaling laws','The year of AGI'], answer:0, src:'m2b', why:'He argues agents still lack the intelligence, memory and continual learning to work like employees.'},
+    {lens:2, q:'Why does Karpathy call reinforcement learning "terrible"?', options:['A long attempt is graded by one final reward','It costs far more than pre-training does','It has only ever worked for board games','It always makes the models less safe'], answer:0, src:'m2b', why:'He calls it "sucking supervision through a straw": every step of a success gets credited, even the wrong turns.'},
+    {lens:5, q:'Karpathy’s "march of nines" means:', options:['Each extra "9" of reliability takes a similar amount of work','Model accuracy rises by about nine points each year','Nine leading labs will end up dominating the whole AI market','A working demo is about 90% of the effort to ship'], answer:0, src:'m2b', why:'A 90% demo is far from a 99.99% product, which is why deployment lags demos.'},
+    {lens:4, q:'On the economy, Karpathy expects AI to:', options:['Blend into the ~2% growth trend','Lift growth to 20% a year quickly','Shrink GDP for a full decade','Have no economic effect at all'], answer:0, src:'m2b', why:'He sees AI continuing the automation trend rather than breaking it.'},
+    {lens:1, q:'Karpathy says today’s models are less like animals and more like:', options:['Ghosts','Insects','Calculators','Children'], answer:0, src:'m2b', why:'Animals are shaped by evolution. LLMs are digital entities built by imitating human data.'},
+    {lens:6, q:'The sceptical "LLMs are a dead end" case rests mainly on the claim that LLMs:', options:['Can’t keep learning on the job','Are too costly ever to be profitable','Break copyright law in most countries','Are unable to write working software'], answer:0, src:'primer', why:'This is Sutton’s argument (see primer). Karpathy shares the concern but is less pessimistic.'},
+    {lens:1, q:'An AI "agent" is best defined as:', options:['A model that uses tools over many steps','Any chatbot with a friendly persona','A person who supervises AI systems','A physical robot with a camera'], answer:0, src:'primer', why:'Tools plus multi-step autonomy is what separates agents from chat.'},
+    {lens:2, q:'Stanford’s 2026 AI Index describes AI capability as:', options:['Accelerating','Plateaued','Declining','Stagnant outside China'], answer:0, src:'m2c', why:'"Not plateauing. It is accelerating and reaching more people than ever."'},
+    {lens:6, q:'A labour-market finding highlighted in the 2026 AI Index is:', options:['Early displacement at entry level','Mass layoffs of senior executives','No measurable labour effects','Doubling wages in exposed jobs'], answer:0, src:'m2c', why:'It is the first edition to document AI-driven displacement, concentrated among early-career workers.'},
+    {lens:6, q:'On the US–China race, the 2026 AI Index reports that:', options:['China has largely closed the gap','The US lead has widened sharply','China has paused frontier research','Europe now leads both countries'], answer:0, src:'m2c', why:'Coverage of the report highlighted China erasing the performance gap at the top end.'},
+    {lens:5, q:'Which tension does the 2026 AI Index highlight for leaders?', options:['Capability is outpacing measurement and governance','Measurement is far ahead of real capability','Regulation has now fully caught up with capability','AI is advancing too slowly to matter much'], answer:0, src:'m2c', why:'Measurement and governance lag capability. That is Week 1’s exponential gap again.'}
   ]
 },
 
@@ -260,65 +297,70 @@ const COURSE = [
 {
   id:'m3', week:'Week 3', title:'AI at work: productivity, organisations and jobs',
   subtitle:'What the evidence says about who gains, who loses, and how work changes',
-  intro:'Now apply the AI mental model to work. This week moves from opinion to evidence, using real field studies of consultants and call-centre agents and payroll data on jobs, and gives you practical rules for using AI yourself.',
-  buildsOn:'Week 2’s "march of nines" and capability limits show up here as the <em>jagged frontier</em>. Week 1’s SCALE/IDEAS lens applies directly: Algorithms and Staff-on-demand are what AI changes most.',
+  briefSubject:'Generative AI inside organisations',
+  intro:'Applying the lens to work. This week moves from opinion to evidence: field studies of consultants and call-centre agents, payroll data on jobs, and practical rules for using AI yourself. It is the strongest week for lens questions 4 and 5.',
+  buildsOn:'Week 2’s capability limits show up here as the <em>jagged frontier</em>. Week 1’s SCALE and IDEAS apply directly: AI changes Algorithms and Staff-on-demand most.',
+  lensPrompts:[
+    'How does AI actually get used in a workflow: centaur or cyborg?',
+    'Where is the jagged frontier today, and what happens when people trust AI beyond it?',
+    'What becomes possible when every novice performs like an experienced worker?',
+    'Which roles, career ladders and business models are exposed: entry-level, outsourcing, professional services?',
+    'Automate or augment? What should leaders do about skills, hiring and experimentation?',
+    'What signals in hiring data, productivity statistics or your own experiments would show the pace changing?'
+  ],
   primer:[
     '<strong>The jagged frontier</strong> (Mollick et al.): AI is excellent at some tasks and poor at others of apparently similar difficulty. The boundary is invisible and uneven, so you only learn it by using the tools.',
     '<strong>Centaurs and cyborgs</strong>: two effective ways of working. Centaurs divide tasks between human and AI; cyborgs weave AI through every step.',
     '<strong>Mollick’s four rules</strong> (from <em>Co-Intelligence</em>): always invite AI to the table; be the human in the loop; treat AI like a person, but tell it what kind of person; assume this is the worst AI you will ever use.',
     '<strong>The Turing Trap</strong> (Brynjolfsson): building AI to imitate and replace humans (automation) tends to concentrate gains and lower wages. Building AI to augment people tends to spread gains and raise wages.',
+    '<strong>The productivity J-curve</strong> (Brynjolfsson): with general-purpose technologies, measured productivity often dips or stalls while firms invest in new processes, skills and structures, then rises.',
     '<strong>Levelling effect</strong>: several field studies find the biggest gains go to less experienced or lower-performing workers, because AI spreads best practice.'
   ],
-  questions:[
-    'Where in my organisation would AI level up novices, and what happens to the apprenticeship model if entry-level work disappears?',
-    'Are we designing AI to automate or to augment?',
-    'What would a 10-hour personal AI experiment show me about my own frontier?'
-  ],
   items:[
-    {id:'m3a', type:'listen', minutes:60, title:'How Should I Be Using A.I. Right Now?', who:'The Ezra Klein Show (NYT) with Ethan Mollick, Wharton professor and author of "Co-Intelligence"', date:'2 Apr 2024',
+    {id:'m3a', type:'listen', minutes:60, lens:[1,5], title:'How Should I Be Using A.I. Right Now?', who:'The Ezra Klein Show (NYT) with Ethan Mollick, Wharton professor and author of "Co-Intelligence"', date:'2 Apr 2024',
       links:[{label:'Listen (episode)',url:'https://www.podbean.com/media/share/dir-xj9mn-1e045010'},{label:'Show on Apple Podcasts',url:'https://podcasts.apple.com/us/podcast/the-ezra-klein-show/id1548604447'},{label:'NYT transcripts hub',url:'https://www.nytimes.com/column/ezra-klein-podcast'}],
-      focus:'The most practical episode in the programme. How to choose a model, why you should spend real hours with it, giving the AI a persona, and why your intuitions about what it can do are probably wrong.'},
-    {id:'m3b', type:'read', minutes:20, title:'Centaurs and Cyborgs on the Jagged Frontier', who:'Ethan Mollick · One Useful Thing', date:'Sep 2023',
+      focus:'The most practical episode in the programme: choosing a model, putting in real hours, giving the AI a persona, and why your intuitions about what it can do are probably wrong.'},
+    {id:'m3b', type:'read', minutes:20, lens:[2,3], title:'Centaurs and Cyborgs on the Jagged Frontier', who:'Ethan Mollick · One Useful Thing', date:'Sep 2023',
       links:[{label:'Read the post',url:'https://www.oneusefulthing.org/p/centaurs-and-cyborgs-on-the-jagged'},{label:'Underlying paper (PDF)',url:'https://mitsloan.mit.edu/sites/default/files/2023-10/SSRN-id4573321.pdf'}],
-      focus:'The Boston Consulting Group field experiment. Note the headline numbers (tasks, speed, quality), who gained most, and what happened on the task <em>outside</em> the frontier.'},
-    {id:'m3c', type:'read', minutes:10, title:'Will generative AI make you more productive at work? Yes, but only if you’re not already great at your job', who:'Stanford HAI, on Brynjolfsson, Li & Raymond, "Generative AI at Work"', date:'2023',
+      focus:'The BCG field experiment. Note the headline numbers, who gained most, and what happened on the task <em>outside</em> the frontier.'},
+    {id:'m3c', type:'read', minutes:10, lens:[3], title:'Will generative AI make you more productive at work? Yes, but only if you’re not already great at your job', who:'Stanford HAI, on Brynjolfsson, Li & Raymond, "Generative AI at Work"', date:'2023',
       links:[{label:'Read the article',url:'https://hai.stanford.edu/news/will-generative-ai-make-you-more-productive-work-yes-only-if-youre-not-already-great-your-job'},{label:'NBER paper',url:'https://www.nber.org/papers/w31161'}],
-      focus:'The call-centre study: sample size, average gain, gain for novices vs experts, and the mechanism (spreading best practice).'},
-    {id:'m3d', type:'read', minutes:15, title:'Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of AI', who:'Erik Brynjolfsson, Bharat Chandar & Ruyu Chen · Stanford Digital Economy Lab', date:'2025 (updated)',
+      focus:'The call-centre study: sample size, average gain, gain for novices vs experts, and the mechanism.'},
+    {id:'m3d', type:'read', minutes:15, lens:[4,6], title:'Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of AI', who:'Erik Brynjolfsson, Bharat Chandar & Ruyu Chen · Stanford Digital Economy Lab', date:'2025 (updated)',
       links:[{label:'Summary + paper',url:'https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/'}],
-      focus:'Read the six facts, not the whole paper. Which workers are affected, whether through firing or reduced hiring, and the automate-vs-augment split.'},
-    {id:'m3e', type:'listen', minutes:30, title:'A Stanford Professor on How AI Will Transform Productivity', who:'Microsoft WorkLab podcast with Erik Brynjolfsson', date:'Mar 2023',
+      focus:'The six facts, not the whole paper: which workers are affected, through firing or through hiring, and the automate-vs-augment split. This is a live signal (Q6) to keep watching.'},
+    {id:'m3e', type:'listen', minutes:30, lens:[5], title:'A Stanford Professor on How AI Will Transform Productivity', who:'Microsoft WorkLab podcast with Erik Brynjolfsson', date:'Mar 2023',
       links:[{label:'Episode + transcript',url:'https://www.microsoft.com/en-us/worklab/podcast/stanford-professor-erik-brynjolfsson-on-how-ai-will-transform-productivity'}],
-      focus:'The economist’s lens: augmentation over imitation, why productivity gains lag adoption, and what leaders must change, beyond buying tools, to capture value.'},
-    {id:'m3f', type:'read', minutes:20, title:'Future of Jobs Report 2025: the digest', who:'World Economic Forum', date:'Jan 2025',
+      focus:'The economist’s lens: augmentation over imitation, why productivity gains lag adoption, and what leaders must change beyond buying tools.'},
+    {id:'m3f', type:'read', minutes:20, lens:[4,5], title:'Future of Jobs Report 2025: the digest', who:'World Economic Forum', date:'Jan 2025',
       links:[{label:'Read the digest',url:'https://www.weforum.org/publications/the-future-of-jobs-report-2025/digest/'}],
-      focus:'The macro picture to 2030: jobs created vs displaced, how much of skill sets will change, and the fastest-growing skills.'},
-    {id:'m3g', type:'listen', minutes:45, optional:true, title:'Ethan Mollick on how AI is changing work', who:'On Point (WBUR)', date:'Jul 2025',
+      focus:'The macro picture to 2030: jobs created vs displaced, how much of today’s skill sets will change, and the fastest-growing skills.'},
+    {id:'m3g', type:'listen', minutes:45, optional:true, lens:[5], title:'Ethan Mollick on how AI is changing work', who:'On Point (WBUR)', date:'Jul 2025',
       links:[{label:'Episode',url:'https://www.wbur.org/onpoint/2025/07/25/ethan-mollick-ai'}],
-      focus:'A more recent check-in with Mollick, 15 months after the Ezra Klein episode.'}
+      focus:'A more recent check-in with Mollick, 15 months later.'}
   ],
-  exercise:'<strong>Do · 60 min.</strong> Take one end-to-end process you know (e.g. onboarding, customer complaints, monthly reporting). Split it into 8–12 tasks. Mark each as <em>inside the frontier</em>, <em>outside</em> or <em>unsure</em>, and as <em>automate</em> or <em>augment</em>. Then spend at least 2 hours this week actually doing two of the "unsure" tasks with an AI assistant, and record what surprised you.',
+  exercise:'<strong>Do · 60 min.</strong> Take one end-to-end process you know (e.g. onboarding, customer complaints, monthly reporting) and split it into 8–12 tasks. Mark each as inside the frontier, outside it, or unsure, and as automate or augment. Spend at least 2 hours this week doing two of the "unsure" tasks with an AI assistant. Then fill in the brief below.',
   quiz:[
-    {q:'Mollick’s "jagged frontier" describes:', options:['AI’s uneven capability: excellent at some tasks and poor at others of similar apparent difficulty','The boundary between US and Chinese AI','The point where AI becomes AGI','The cost curve of AI chips'], answer:0, src:'m3b', why:'Tasks that look equally hard can sit on opposite sides of an invisible frontier.'},
-    {q:'In the BCG study, roughly how many consultants took part?', options:['About 750','About 75','About 7,500','About 75,000'], answer:0, src:'m3b', why:'758 consultants, about 7% of BCG’s individual-contributor consultants.'},
-    {q:'For tasks inside the frontier, consultants using GPT-4 produced work that was:', options:['More than 40% higher quality, and about 25% faster','About the same quality but faster','Lower quality but faster','Higher quality but slower'], answer:0, src:'m3b', why:'They completed ~12% more tasks, ~25% faster, at >40% higher quality.'},
-    {q:'Which consultants gained most from AI in the BCG study?', options:['Below-average performers','Top performers','Partners only','No difference between groups'], answer:0, src:'m3b', why:'Bottom-half performers improved ~43% versus ~17% for the top half, a levelling effect.'},
-    {q:'On the task deliberately designed to be outside the frontier, consultants using AI:', options:['Were less likely to get the right answer than those without AI','Did better than those without AI','Performed identically','Refused to use the AI'], answer:0, src:'m3b', why:'They were ~19 percentage points less likely to be correct. Trusting AI outside its frontier hurts.'},
-    {q:'A "centaur" way of working means:', options:['Clearly dividing tasks between human and AI based on strengths','Blending AI into every step of the work','Refusing to use AI','Letting AI do everything'], answer:0, src:'m3b', why:'Cyborgs integrate deeply; centaurs divide and delegate.'},
-    {q:'Which is one of Mollick’s four rules for working with AI?', options:['Assume this is the worst AI you will ever use','Never give the AI a persona','Only use AI for low-stakes tasks','Wait for AI to mature before experimenting'], answer:0, src:'m3a', why:'His other rules: always invite AI to the table, be the human in the loop, and treat AI like a person (but tell it what kind).'},
-    {q:'Mollick’s main practical advice in the Ezra Klein episode for learning what AI can do for you is to:', options:['Invest real hands-on hours using a frontier model on your own work','Take a formal prompt-engineering course first','Read the model’s technical documentation','Wait for your IT department to approve a tool'], answer:0, src:'m3a', why:'You only discover your jagged frontier by using it seriously on real tasks. He suggests around 10 hours.'},
-    {q:'Mollick suggests giving the AI a persona or context (e.g. "you are a sceptical CFO") because:', options:['It shapes the style and perspective of the output toward what you need','It is required by the software','It makes the model run faster','It prevents all hallucinations'], answer:0, src:'m3a', why:'"Treat AI like a person, but tell it what kind of person" improves relevance.'},
-    {q:'In the call-centre study ("Generative AI at Work"), average productivity (issues resolved per hour) rose by about:', options:['14%','2%','50%','100%'], answer:0, src:'m3c', why:'About 5,179 agents; average gain ~14%.'},
-    {q:'In the same study, novice and low-skilled agents improved by roughly:', options:['A third (~34–35%)','Nothing','5%','Double'], answer:0, src:'m3c', why:'The most experienced agents saw little or no gain.'},
-    {q:'The researchers’ explanation for why novices gained most is that the AI:', options:['Spread the tacit best practices of top performers','Replaced the novices’ work entirely','Gave novices more time off','Only worked in English'], answer:0, src:'m3c', why:'The model, trained on top agents’ conversations, effectively moved novices down the experience curve faster.'},
-    {q:'"Canaries in the Coal Mine?" finds that the clearest early employment effect of AI is on:', options:['Early-career (ages ~22–25) workers in highly AI-exposed occupations','Senior executives','Manual trades','All workers equally'], answer:0, src:'m3d', why:'Young workers in exposed jobs saw relative employment declines; older workers in the same jobs did not.'},
-    {q:'According to the canaries paper, the decline mainly happens through:', options:['Reduced hiring of young workers rather than more firing','Mass layoffs','Wage cuts','Early retirement'], answer:0, src:'m3d', why:'Hiring dries up at the entry level. That has big implications for talent pipelines.'},
-    {q:'The canaries paper finds employment declines concentrated where AI mainly:', options:['Substitutes for (automates) human tasks, not where it complements them','Is banned','Is least used','Is used for creative work'], answer:0, src:'m3d', why:'Where AI augments workers, employment is flat or rising. That is the Turing Trap distinction in the data.'},
-    {q:'Brynjolfsson’s "Turing Trap" warns that:', options:['Focusing AI on imitating and replacing humans tends to concentrate gains and depress wages, compared with augmentation','The Turing test is too easy','AI will never pass the Turing test','Governments will over-regulate AI'], answer:0, src:'m3e', why:'His central policy and management argument is to design for augmentation.'},
-    {q:'Brynjolfsson’s view on why productivity gains from general-purpose technologies arrive slowly is that:', options:['Organisations must reinvent processes, skills and structures (complementary investments) first','The technology does not work at first','Workers resist using it','Statistics agencies cannot count it'], answer:0, src:'m3e', why:'He calls it the productivity J-curve: investment in intangibles comes before measurable gains.'},
-    {q:'The WEF Future of Jobs Report 2025 projects, by 2030, roughly:', options:['170 million jobs created and 92 million displaced, a net gain of 78 million','92 million created and 170 million displaced','No net change','300 million jobs lost'], answer:0, src:'m3f', why:'Structural churn of ~22% of today’s jobs, with a net positive overall.'},
-    {q:'The WEF expects about what share of workers’ core skills to change by 2030?', options:['About 39%','About 5%','About 80%','About 100%'], answer:0, src:'m3f', why:'Roughly two-fifths of core skills are expected to change.'},
-    {q:'Which skill tops the WEF’s list of fastest-growing skills?', options:['AI and big data','Manual dexterity','Reading and writing','Foreign languages'], answer:0, src:'m3f', why:'Technology skills, led by AI and big data, then networks/cybersecurity and tech literacy, top the growth list.'}
+    {lens:2, q:'Mollick’s "jagged frontier" describes:', options:['AI’s uneven ability across similar-looking tasks','The divide between US and Chinese AI capability','The threshold at which AI would become AGI','The cost curve for training frontier models'], answer:0, src:'m3b', why:'Tasks that look equally hard can sit on opposite sides of an invisible line.'},
+    {lens:3, q:'Roughly how many consultants took part in the BCG study?', options:['About 750','About 75','About 7,500','About 75,000'], answer:0, src:'m3b', why:'758 consultants, about 7% of BCG’s individual-contributor consultants.'},
+    {lens:3, q:'On tasks inside the frontier, consultants using GPT-4 produced work that was:', options:['~40% better and ~25% faster','About the same, but 2x faster','A little worse, but much faster','~10% better, but a bit slower'], answer:0, src:'m3b', why:'They completed ~12% more tasks, ~25% faster, at over 40% higher quality.'},
+    {lens:3, q:'Which consultants gained most from AI in the BCG study?', options:['Below-average performers','Top performers','Partners and principals','Every group gained equally'], answer:0, src:'m3b', why:'The bottom half improved ~43%, the top half ~17%: a levelling effect.'},
+    {lens:2, q:'On the task designed to be outside the frontier, consultants using AI:', options:['Were less often correct','Did better than without AI','Performed the same as before','Mostly refused to use it'], answer:0, src:'m3b', why:'They were ~19 percentage points less likely to be correct. Trusting AI outside its frontier hurts.'},
+    {lens:1, q:'A "centaur" way of working means:', options:['Dividing tasks between human and AI','Weaving AI into every single step','Using AI only for final checking','Letting the AI do the whole job'], answer:0, src:'m3b', why:'Cyborgs integrate AI deeply. Centaurs divide the work and delegate.'},
+    {lens:5, q:'Which is one of Mollick’s four rules for working with AI?', options:['Assume this is the worst AI you’ll use','Never give the AI any persona at all','Keep AI to low-stakes tasks for now','Wait for tools to mature before trying'], answer:0, src:'m3a', why:'The others: invite AI to the table, be the human in the loop, treat AI like a person (but say what kind).'},
+    {lens:5, q:'Mollick’s main advice for learning what AI can do for you is to:', options:['Put serious hours into using it on real work','Take a formal prompt-engineering course first','Read the model’s technical documentation','Wait until IT has approved a company tool'], answer:0, src:'m3a', why:'You only find your jagged frontier through use. He suggests around 10 hours.'},
+    {lens:1, q:'Why does Mollick suggest giving the AI a persona (e.g. "you are a sceptical CFO")?', options:['It shapes the output’s perspective','The software requires one to start','It makes the model respond faster','It stops the model hallucinating'], answer:0, src:'m3a', why:'"Treat AI like a person, but tell it what kind of person."'},
+    {lens:3, q:'In the call-centre study, average productivity rose by about:', options:['14%','2%','50%','100%'], answer:0, src:'m3c', why:'About 5,179 agents, measured as issues resolved per hour.'},
+    {lens:3, q:'In the same study, novice agents improved by roughly:', options:['A third','Nothing','A tenth','Double'], answer:0, src:'m3c', why:'About 34–35%. The most experienced agents saw little or no gain.'},
+    {lens:1, q:'Why did novices gain most in the call-centre study?', options:['The AI spread top agents’ best practice','The AI did most of the novices’ work','Novices were given easier customers','Novices were allowed much longer calls'], answer:0, src:'m3c', why:'Trained on top agents’ conversations, the model moved novices down the experience curve faster.'},
+    {lens:4, q:'"Canaries in the Coal Mine?" finds the clearest early effect of AI on:', options:['Early-career workers in exposed jobs','Senior executives across all sectors','Manual trades and construction','All workers roughly equally'], answer:0, src:'m3d', why:'Young workers (~22–25) in AI-exposed jobs saw relative declines. Older workers in the same jobs did not.'},
+    {lens:6, q:'According to the canaries paper, the decline happens mainly through:', options:['Less hiring','More firing','Wage cuts','Early retirement'], answer:0, src:'m3d', why:'Entry-level hiring dries up, with big implications for talent pipelines.'},
+    {lens:4, q:'The canaries paper finds employment declines concentrated where AI mainly:', options:['Substitutes for human tasks','Complements human tasks','Is restricted by most employers','Is used for creative work'], answer:0, src:'m3d', why:'Where AI augments workers, employment is flat or rising. That is the Turing Trap showing up in data.'},
+    {lens:5, q:'Brynjolfsson’s "Turing Trap" warns against:', options:['Designing AI to imitate and replace people','Setting the Turing test bar far too low','Assuming AI will never pass the test','Over-regulating AI before it matures'], answer:0, src:'m3e', why:'Augmentation spreads gains. Imitation concentrates them.'},
+    {lens:2, q:'Why do productivity gains from a general-purpose technology arrive slowly, per Brynjolfsson?', options:['Firms must first rebuild processes and skills','The technology rarely works when first launched','Workers refuse to adopt new tools for years','Statistics agencies can’t measure the gains'], answer:0, src:'m3e', why:'The productivity J-curve: investment in intangibles comes before measurable gains.'},
+    {lens:4, q:'The WEF Future of Jobs Report 2025 projects, by 2030:', options:['170M jobs created, 92M displaced','92M jobs created, 170M displaced','No net change in total jobs','Around 300M jobs lost overall'], answer:0, src:'m3f', why:'A net gain of ~78 million, with structural churn of ~22% of today’s jobs.'},
+    {lens:5, q:'The WEF expects about what share of workers’ core skills to change by 2030?', options:['39%','5%','80%','100%'], answer:0, src:'m3f', why:'Roughly two-fifths of core skills.'},
+    {lens:5, q:'Which skill tops the WEF’s fastest-growing list?', options:['AI and big data','Manual dexterity','Foreign languages','Reading and writing'], answer:0, src:'m3f', why:'Followed by networks and cybersecurity, and technology literacy.'}
   ]
 },
 
@@ -326,55 +368,60 @@ const COURSE = [
 {
   id:'m4', week:'Week 4', title:'Biology becomes engineering',
   subtitle:'AI + biology: protein structures, gene editing, medicine and longevity',
-  intro:'SU’s "digital biology" theme. Biology is becoming an information technology that we can read (sequencing), write (gene editing) and now predict and design (AI). This is where AI’s most concrete scientific wins so far have come.',
-  buildsOn:'Week 1’s "Digitised → Demonetised" arc (genome sequencing is the classic example) and Week 2’s scaling story. AlphaFold is what AI looks like when the frontier is <em>not</em> jagged. Kurzweil’s "longevity escape velocity" from Week 1 gets an evidence-based reality check from Topol.',
+  briefSubject:'AI-driven biotechnology (protein design, gene editing, AI diagnostics)',
+  intro:'Singularity University’s "digital biology" theme. Biology is becoming an information technology we can read (sequencing), write (gene editing), and now predict and design (AI). This is where AI’s most concrete scientific wins have come so far, and where the gap between breakthrough and delivered product is easiest to see.',
+  buildsOn:'Week 1’s Digitised → Demonetised arc (genome sequencing is the classic example) and Week 2’s scaling story. AlphaFold is AI in an area where the frontier is <em>not</em> jagged. Topol gives Kurzweil’s "longevity escape velocity" an evidence-based reality check.',
+  lensPrompts:[
+    'What do AlphaFold and CRISPR actually do, in plain language?',
+    'How fast is this moving, and where are the bottlenecks: trials, delivery, cost, regulation?',
+    'What becomes possible: designed proteins, one-off personalised therapies, AI diagnosis?',
+    'Who gets disrupted: pharma R&D, diagnostics, insurers, health systems, food and materials?',
+    'What should a non-healthcare executive do with this (workforce health, adjacent industries)?',
+    'Which signals (approvals, prices, trial speed) would show the "compressed 21st century" is real?'
+  ],
   primer:[
     '<strong>The protein-folding problem</strong>: predicting a protein’s 3D shape from its amino-acid sequence. Shape determines function, but measuring structures experimentally took months or years each.',
     '<strong>AlphaFold</strong> (Google DeepMind) effectively solved structure prediction at the 2020 CASP competition, then released predicted structures for ~200 million proteins. Demis Hassabis and John Jumper shared the 2024 Nobel Prize in Chemistry with David Baker, who was recognised for computational protein design.',
     '<strong>CRISPR</strong> is a programmable gene-editing system adapted from bacterial immune defence (Doudna & Charpentier, Nobel 2020). <em>Casgevy</em> (approved 2023) is the first approved CRISPR therapy, for sickle cell disease.',
+    '<strong>Genome sequencing</strong> is the classic exponential cost curve: from billions of dollars for the first human genome to a few hundred today.',
     '<strong>"Powerful AI"</strong> (Amodei) is his term for AI smarter than a Nobel winner across most fields, able to act autonomously for long periods: a "country of geniuses in a datacenter".'
   ],
-  questions:[
-    'If drug discovery and diagnosis get 10x faster, what happens to the industries and organisations around healthcare?',
-    'What is the gap between a scientific breakthrough and a delivered product (regulation, cost, access)?',
-    'Which longevity claims are evidence-based, and which are hype?'
-  ],
   items:[
-    {id:'m4a', type:'watch', minutes:25, title:'AlphaFold — The Most Useful Thing AI Has Ever Done', who:'Veritasium (with Demis Hassabis, John Jumper and others)', date:'2025',
+    {id:'m4a', type:'watch', minutes:25, lens:[1,3], title:'AlphaFold — The Most Useful Thing AI Has Ever Done', who:'Veritasium (with Demis Hassabis, John Jumper and others)', date:'2025',
       links:[{label:'YouTube',url:'https://www.youtube.com/watch?v=P_fHJIYENdI'},{label:'Veritasium page',url:'https://www.veritasium.com/videos/2025/12/25/alphafold-the-most-useful-thing-ai-has-ever-done'}],
-      focus:'Why protein shape matters, why it was so hard, what happened at CASP, the open database of predicted structures, and the shift from <em>predicting</em> to <em>designing</em> new proteins. Watch this one, as the visuals matter.'},
-    {id:'m4b', type:'listen', minutes:60, title:'Nobel laureate Jennifer Doudna on CRISPR and the future of gene editing', who:'Berkeley Talks (UC Berkeley)', date:'22 Aug 2025',
+      focus:'Why protein shape matters, why it was so hard, what happened at CASP, the open database, and the shift from <em>predicting</em> proteins to <em>designing</em> them. Watch it, since the visuals matter.'},
+    {id:'m4b', type:'listen', minutes:60, lens:[1,2,3], title:'Nobel laureate Jennifer Doudna on CRISPR and the future of gene editing', who:'Berkeley Talks (UC Berkeley)', date:'22 Aug 2025',
       links:[{label:'Episode + transcript',url:'https://news.berkeley.edu/2025/08/22/berkeley-talks-jennifer-doudna-on-crispr'},{label:'Audible',url:'https://www.audible.com.au/podcast/Nobel-laureate-Jennifer-Doudna-on-CRISPR-and-the-future-of-gene-editing/B0FNDF442G'}],
-      focus:'How CRISPR works in plain terms, the first approved therapy (sickle cell), personalised one-off therapies, and the real bottlenecks: delivery, cost and access.'},
-    {id:'m4c', type:'listen', minutes:72, title:'313 | Eric Topol on the Changing Face of Medicine and Aging', who:'Sean Carroll’s Mindscape with Eric Topol (Scripps Research)', date:'5 May 2025',
+      focus:'How CRISPR works, the first approved therapy (sickle cell), personalised one-off therapies, and the real bottlenecks for Q2: delivery, cost and access.'},
+    {id:'m4c', type:'listen', minutes:72, lens:[2,3,6], title:'313 | Eric Topol on the Changing Face of Medicine and Aging', who:'Sean Carroll’s Mindscape with Eric Topol (Scripps Research)', date:'5 May 2025',
       links:[{label:'Episode + transcript',url:'https://www.preposterousuniverse.com/?p=6018'},{label:'Player FM',url:'https://player.fm/series/sean-carrolls-mindscape-science-society-philosophy-culture-arts-and-ideas-2621923/ep-313-eric-topol-on-the-changing-face-of-medicine-and-aging'}],
-      focus:'Two halves: AI in diagnosis (where machines already match or beat doctors on specific tasks) and evidence-based ageing from his book <em>Super Agers</em>. Contrast with Kurzweil from Week 1.'},
-    {id:'m4d', type:'read', minutes:45, title:'Machines of Loving Grace: How AI Could Transform the World for the Better (intro + "Biology and health")', who:'Dario Amodei, CEO of Anthropic', date:'Oct 2024',
+      focus:'Two halves: AI in diagnosis (where machines already match doctors on specific tasks) and evidence-based ageing from his book <em>Super Agers</em>. Contrast with Kurzweil.'},
+    {id:'m4d', type:'read', minutes:45, lens:[3,4,6], title:'Machines of Loving Grace: How AI Could Transform the World for the Better (intro + "Biology and health")', who:'Dario Amodei, CEO of Anthropic', date:'Oct 2024',
       links:[{label:'Read the essay',url:'https://darioamodei.com/machines-of-loving-grace'}],
-      focus:'Read the introduction and section 1 only. Note "powerful AI", the "country of geniuses in a datacenter", the "compressed 21st century", and his argument about why intelligence alone does not remove every bottleneck.'}
+      focus:'Read the introduction and section 1 only. Note "powerful AI", the "country of geniuses in a datacenter", the "compressed 21st century", and why intelligence alone doesn’t remove every bottleneck.'}
   ],
-  exercise:'<strong>Do · 45 min.</strong> Pick one sector outside healthcare (e.g. food, materials, chemicals, insurance). Write down two ways AI-designed biology or materials could change its cost curve or products within 10 years, and the bottleneck most likely to slow each one (regulation, physical testing, manufacturing, trust). Add these to your Week 1 radar.',
+  exercise:'<strong>Do · 45 min.</strong> Fill in the six-question brief below, answering Q4 for one sector <em>outside</em> healthcare (e.g. food, materials, chemicals, insurance). How could AI-designed biology or materials change its costs or products within 10 years, and which bottleneck would most likely slow that down?',
   quiz:[
-    {q:'The "protein-folding problem" is:', options:['Predicting a protein’s 3D shape from its amino-acid sequence','Manufacturing proteins cheaply','Folding DNA into chromosomes','Storing proteins at low temperature'], answer:0, src:'m4a', why:'Shape determines function, so prediction unlocks understanding and design.'},
-    {q:'Before AlphaFold, determining a single protein structure experimentally typically took:', options:['Months to years of lab work','A few seconds','A few minutes','It was impossible'], answer:0, src:'m4a', why:'X-ray crystallography and similar methods were slow and expensive, often a PhD’s worth of work.'},
-    {q:'AlphaFold’s breakthrough was demonstrated at which competition?', options:['CASP (Critical Assessment of protein Structure Prediction)','ImageNet','The Turing test','The DARPA Grand Challenge'], answer:0, src:'m4a', why:'AlphaFold 2’s 2020 CASP results were near experimental accuracy.'},
-    {q:'Roughly how many predicted protein structures did DeepMind make freely available?', options:['About 200 million','About 2,000','About 200,000','About 2 billion'], answer:0, src:'m4a', why:'Essentially every known catalogued protein.'},
-    {q:'Who shared the 2024 Nobel Prize in Chemistry for protein structure prediction and design?', options:['Demis Hassabis, John Jumper and David Baker','Jennifer Doudna and Emmanuelle Charpentier','Geoffrey Hinton and John Hopfield','Andrej Karpathy and Ilya Sutskever'], answer:0, src:'m4a', why:'Hassabis and Jumper for AlphaFold; Baker for computational protein design. Hinton and Hopfield won Physics that year.'},
-    {q:'The newer frontier after predicting structures, shown in the video, is:', options:['Designing entirely new proteins with AI (e.g. diffusion models)','Predicting the weather','Sequencing genomes faster','Replacing all lab work'], answer:0, src:'m4a', why:'Tools like RF Diffusion generate novel proteins for specific functions, moving from reading to writing.'},
-    {q:'CRISPR gene editing was adapted from:', options:['A bacterial immune system that recognises and cuts viral DNA','A human enzyme for repairing skin','A computer algorithm','A plant growth hormone'], answer:0, src:'m4b', why:'Bacteria use CRISPR to "remember" and cut invading viruses; Doudna and Charpentier made it programmable.'},
-    {q:'The first approved CRISPR-based therapy, discussed by Doudna, treats:', options:['Sickle cell disease','Alzheimer’s disease','Type 2 diabetes','Lung cancer'], answer:0, src:'m4b', why:'Casgevy, approved in 2023, also treats beta thalassemia.'},
-    {q:'A key obstacle Doudna emphasises for CRISPR therapies reaching many patients is:', options:['Cost and access, including delivering edits to the right cells','Lack of scientific interest','The technology does not work in humans','Patents expiring'], answer:0, src:'m4b', why:'Breakthrough to broad impact runs through delivery, manufacturing and affordability.'},
-    {q:'The 2025 case of "Baby KJ" was significant because:', options:['An infant received a personalised CRISPR (base-editing) therapy designed for his specific mutation','It was the first IVF birth','It was the first cloned human','He was the first patient treated with AlphaFold'], answer:0, src:'m4b', why:'It pointed toward bespoke, rapidly designed therapies for rare diseases.'},
-    {q:'Doudna and Charpentier received the Nobel Prize in Chemistry for CRISPR in:', options:['2020','2012','2024','2015'], answer:0, src:'primer', why:'Their landmark CRISPR-Cas9 paper was 2012; the Nobel came in 2020.'},
-    {q:'Eric Topol’s earlier book "Deep Medicine" argues that AI’s biggest gift to medicine could be:', options:['Giving doctors time back for the human relationship with patients','Replacing doctors entirely','Making hospitals unnecessary','Cutting doctors’ pay'], answer:0, src:'m4c', why:'Its subtitle is "How Artificial Intelligence Can Make Healthcare Human Again".'},
-    {q:'On Mindscape, Topol says AI is especially well matched to which part of medicine?', options:['Diagnosis, e.g. reading medical images and scans','Surgery','Hospital administration only','Nursing care'], answer:0, src:'m4c', why:'Pattern recognition in images and data is where machine learning already matches or beats specialists on specific tasks.'},
-    {q:'Topol’s book "Super Agers" takes which approach to longevity?', options:['Evidence-based: preventing age-related disease and extending healthspan','Promising radical life extension to 150 by 2030','Arguing nothing can be done','Focusing only on supplements'], answer:0, src:'m4c', why:'Its subtitle is "An Evidence-Based Approach to Longevity". It is deliberately more grounded than Kurzweil.'},
-    {q:'Amodei prefers the term "powerful AI" over "AGI" and describes it as like:', options:['A country of geniuses in a datacenter','A very fast search engine','A digital assistant for every employee','A self-driving car'], answer:0, src:'m4d', why:'Millions of instances, each smarter than a Nobel laureate across most fields, working autonomously.'},
-    {q:'Amodei’s "compressed 21st century" idea is that powerful AI could:', options:['Deliver 50–100 years of biological progress in 5–10 years','Shorten the working week','Compress all data into one model','Reduce population growth'], answer:0, src:'m4d', why:'AI could accelerate the rate of scientific discovery, especially in biology.'},
-    {q:'Why does Amodei argue intelligence alone will not make progress instant?', options:['Other bottlenecks remain: physical experiments, clinical trials, regulation, and the speed of the world','AI will refuse to work on biology','Computers are too slow','Scientists will resist'], answer:0, src:'m4d', why:'He frames it as "marginal returns to intelligence": other factors limit how fast things can happen.'},
-    {q:'Which area does Amodei treat as the first and most detailed in his essay?', options:['Biology and health','Military power','Entertainment','Space exploration'], answer:0, src:'m4d', why:'Biology and physical health, then neuroscience and mental health, economic development, peace and governance, and work and meaning.'},
-    {q:'Amodei’s essay is notable because he generally talks about:', options:['AI risks, yet here he deliberately sets out the upside case','Only technical details','Crypto','Robotics'], answer:0, src:'m4d', why:'He explains he wants people to see what is at stake on the positive side, not just the risks.'},
-    {q:'Week 1’s "6 Ds" fits genome sequencing because:', options:['Sequencing cost fell from billions of dollars to a few hundred, a demonetised and democratised technology','It became illegal','It stayed expensive','It is not digital'], answer:0, src:'primer', why:'Reading DNA is the classic exponential cost curve, falling faster than Moore’s law for years.'}
+    {lens:1, q:'The "protein-folding problem" is predicting:', options:['A protein’s 3D shape from its sequence','Which proteins a cell will make next','How proteins degrade during storage','A gene’s location on a chromosome'], answer:0, src:'m4a', why:'Shape determines function, so prediction unlocks understanding and design.'},
+    {lens:2, q:'Before AlphaFold, solving one protein structure experimentally typically took:', options:['Months to years','A few seconds','A few hours','A couple of weeks'], answer:0, src:'m4a', why:'Methods like X-ray crystallography were slow and expensive, often a PhD’s worth of work.'},
+    {lens:2, q:'AlphaFold’s breakthrough was demonstrated at:', options:['CASP','ImageNet','The Turing test','DARPA’s Grand Challenge'], answer:0, src:'m4a', why:'The Critical Assessment of protein Structure Prediction. AlphaFold 2’s 2020 results neared experimental accuracy.'},
+    {lens:3, q:'Roughly how many predicted protein structures did DeepMind release free?', options:['200 million','2,000','200,000','20 billion'], answer:0, src:'m4a', why:'Essentially every catalogued protein.'},
+    {lens:1, q:'Who shared the 2024 Nobel Prize in Chemistry for protein prediction and design?', options:['Hassabis, Jumper and Baker','Doudna, Charpentier and Zhang','Hinton and Hopfield','Karpathy and Sutskever'], answer:0, src:'m4a', why:'Hinton and Hopfield won the Physics prize that year.'},
+    {lens:3, q:'The newer frontier after predicting structures is:', options:['Designing new proteins with AI','Predicting next week’s weather','Sequencing genomes even faster','Automating every lab bench'], answer:0, src:'m4a', why:'Tools like RF Diffusion generate new proteins for specific functions, moving from reading to writing.'},
+    {lens:1, q:'CRISPR gene editing was adapted from:', options:['A bacterial immune system','A human skin-repair enzyme','A computer search algorithm','A plant growth hormone'], answer:0, src:'m4b', why:'Bacteria use CRISPR to "remember" and cut viral DNA. Doudna and Charpentier made it programmable.'},
+    {lens:3, q:'The first approved CRISPR therapy, discussed by Doudna, treats:', options:['Sickle cell disease','Alzheimer’s disease','Type 2 diabetes','Lung cancer'], answer:0, src:'m4b', why:'Casgevy, approved in 2023, also treats beta thalassemia.'},
+    {lens:2, q:'A key obstacle Doudna stresses for reaching many patients is:', options:['Cost, access and delivery','Lack of scientific interest','Failure to work in humans','Expiring patent protection'], answer:0, src:'m4b', why:'From breakthrough to broad impact runs through delivery, manufacturing and affordability.'},
+    {lens:3, q:'The 2025 case of "Baby KJ" was significant because it was:', options:['A personalised CRISPR therapy for one infant','The first baby born through IVF','The first human cloned from an adult’s cells','The first patient treated by AlphaFold'], answer:0, src:'m4b', why:'A base-editing therapy designed for his specific mutation, pointing toward bespoke rare-disease treatments.'},
+    {lens:2, q:'Doudna and Charpentier received their CRISPR Nobel Prize in:', options:['2020','2012','2024','2015'], answer:0, src:'primer', why:'Their landmark paper was 2012. The Nobel came in 2020.'},
+    {lens:5, q:'Topol’s "Deep Medicine" argues AI’s biggest gift could be:', options:['Giving doctors time back for patients','Replacing most doctors with software','Making hospitals largely unnecessary','Cutting the cost of medical training'], answer:0, src:'m4c', why:'Subtitle: "How Artificial Intelligence Can Make Healthcare Human Again".'},
+    {lens:3, q:'On Mindscape, Topol says AI is especially well matched to:', options:['Diagnosis','Surgery','Nursing care','Hospital billing'], answer:0, src:'m4c', why:'Pattern recognition in images and data already matches or beats specialists on specific tasks.'},
+    {lens:6, q:'Topol’s book "Super Agers" takes which approach to longevity?', options:['Evidence-based prevention of age-related disease','Radical life extension to age 150 by 2030','Acceptance that little can really be done','Mainly supplements and biohacking routines'], answer:0, src:'m4c', why:'Subtitle: "An Evidence-Based Approach to Longevity". It is more grounded than Kurzweil.'},
+    {lens:3, q:'Amodei describes "powerful AI" as like:', options:['A country of geniuses in a datacenter','A very fast and reliable search engine','A personal assistant for every worker','A fleet of fully self-driving cars'], answer:0, src:'m4d', why:'Millions of instances, each smarter than a Nobel laureate across most fields.'},
+    {lens:6, q:'Amodei’s "compressed 21st century" means powerful AI could:', options:['Deliver 50–100 years of biology progress in 5–10','Shorten the standard working week to 3 days','Fit all of human knowledge into one model','Slow population growth through the century'], answer:0, src:'m4d', why:'AI could accelerate the rate of scientific discovery itself.'},
+    {lens:2, q:'Why won’t intelligence alone make progress instant, per Amodei?', options:['Physical experiments, trials and regulation still take time','AI systems will refuse to work on biological research','Today’s computers are far too slow for biology problems','Scientists will resist adopting AI in their own labs'], answer:0, src:'m4d', why:'He calls it "marginal returns to intelligence": other factors set the pace.'},
+    {lens:3, q:'Which area does Amodei cover first and in most detail?', options:['Biology and health','Military power','Entertainment','Space exploration and defence'], answer:0, src:'m4d', why:'Followed by neuroscience, economic development, peace and governance, and work and meaning.'},
+    {lens:4, q:'Amodei’s essay is notable because, as a CEO known for discussing risk, he:', options:['Sets out the upside case in detail','Focuses mainly on technical design','Argues AI progress has now stalled','Calls for a pause in AI development'], answer:0, src:'m4d', why:'He wants people to see what is at stake on the positive side too.'},
+    {lens:2, q:'Genome sequencing fits Week 1’s "6 Ds" because its cost:', options:['Fell from billions to hundreds of dollars','Stayed roughly flat as demand kept rising','Rose steadily with regulation','Fell slowly, in line with inflation'], answer:0, src:'primer', why:'For years it fell even faster than Moore’s law.'}
   ]
 },
 
@@ -382,128 +429,141 @@ const COURSE = [
 {
   id:'m5', week:'Week 5', title:'The physical world: energy, robotics and compute',
   subtitle:'Learning curves, the electricity AI needs, and whether robots are next',
-  intro:'Exponential technologies have to land in the physical world, which has atoms, grids, supply chains and safety. This week covers the energy transition (the clearest exponential cost curve outside computing), AI’s growing electricity appetite, and the debate over whether robotics is about to have its "ChatGPT moment".',
-  buildsOn:'Week 1’s cost curves (Wright’s law is the energy-world cousin of Moore’s law), Week 2’s foundation models (now applied to robots), and Week 4’s point that the physical world sets the speed limit.',
+  briefSubject:'Clean energy + AI data centres, and general-purpose robots',
+  intro:'Exponential technologies have to land in the physical world, with its atoms, grids, supply chains and safety rules. This week covers the energy transition (the clearest exponential cost curve outside computing), AI’s growing appetite for electricity, and the debate over whether robotics is about to have its "ChatGPT moment".',
+  buildsOn:'Week 1’s cost curves (Wright’s law is the energy-world cousin of Moore’s law), Week 2’s foundation models (now applied to robots), and Week 4’s lesson that the physical world sets the speed limit.',
+  lensPrompts:[
+    'What is a learning curve, and what is a robot foundation model?',
+    'How fast are renewables, data-centre demand and robotics moving, and what limits them (grids, touch data, safety)?',
+    'What does near-free solar power, or a general-purpose robot, make possible?',
+    'Who gets disrupted: generators, grid operators, manufacturers, logistics, any large energy user?',
+    'How should leaders plan for energy as a constraint on AI, and for robots that may or may not arrive?',
+    'What evidence would settle Levine vs Brooks? Which energy signals matter most?'
+  ],
   primer:[
     '<strong>Wright’s law / learning curves</strong>: each doubling of cumulative production cuts cost by a roughly constant percentage. Solar’s learning rate has been around 20% per doubling.',
     '<strong>Why renewables beat fossil fuels on cost</strong>: solar, wind and batteries are manufactured technologies that ride learning curves. Fossil electricity’s cost is dominated by fuel, which does not.',
     '<strong>Data-centre flexibility</strong>: data centres can shift or pause some computing, and use on-site batteries, to ease grid peaks rather than just add to them.',
     '<strong>Robot foundation models</strong> (vision-language-action models) aim to be general-purpose "brains" that can control many robots across many tasks, the robotics equivalent of an LLM.'
   ],
-  questions:[
-    'Which of my organisation’s costs ride a learning curve, and which are like fuel?',
-    'If electricity becomes the binding constraint on AI, who wins and who loses?',
-    'What would I need to see before believing general-purpose robots are imminent?'
-  ],
   items:[
-    {id:'m5a', type:'read', minutes:20, title:'Why did renewables become so cheap so fast?', who:'Max Roser · Our World in Data', date:'Dec 2020',
+    {id:'m5a', type:'read', minutes:20, lens:[1,2], title:'Why did renewables become so cheap so fast?', who:'Max Roser · Our World in Data', date:'Dec 2020',
       links:[{label:'Read the article',url:'https://ourworldindata.org/cheap-renewables-growth'}],
-      focus:'The single best illustration of exponential cost decline outside computing. Note the % price falls for solar and wind, the learning rate, and why fossil fuels do not follow the same curve.'},
-    {id:'m5b', type:'read', minutes:20, title:'Energy and AI: executive summary', who:'International Energy Agency', date:'Apr 2025',
+      focus:'The single best illustration of exponential cost decline outside computing: the price falls for solar and wind, the learning rate, and why fossil fuels don’t follow the same curve.'},
+    {id:'m5b', type:'read', minutes:20, lens:[2,6], title:'Energy and AI: executive summary', who:'International Energy Agency', date:'Apr 2025',
       links:[{label:'Read the summary',url:'https://www.iea.org/reports/energy-and-ai/executive-summary'},{label:'2026 update: key questions',url:'https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary'}],
-      focus:'The numbers: data-centre electricity today vs 2030, growth rate, where demand is concentrated, and how AI could also help the energy system.'},
-    {id:'m5c', type:'listen', minutes:52, title:'Can data centers be good grid citizens?', who:'Volts (David Roberts) with Jeff Bladen, Verrus', date:'2 Jul 2025',
+      focus:'The numbers: data-centre electricity use today vs 2030, the growth rate, where demand is concentrated, and how AI could also help the energy system.'},
+    {id:'m5c', type:'listen', minutes:52, lens:[3,5], title:'Can data centers be good grid citizens?', who:'Volts (David Roberts) with Jeff Bladen, Verrus', date:'2 Jul 2025',
       links:[{label:'Episode + transcript',url:'https://www.volts.wtf/p/can-data-centers-be-good-grid-citizens'}],
-      focus:'How a data centre can be designed to flex (shift workloads, use batteries) so it helps the grid instead of straining it, and what that flexibility costs.'},
-    {id:'m5d', type:'listen', minutes:88, title:'Fully autonomous robots are much closer than you think — Sergey Levine', who:'Dwarkesh Podcast with Sergey Levine (UC Berkeley; co-founder, Physical Intelligence)', date:'12 Sep 2025',
+      focus:'How a data centre can be designed to flex, by shifting workloads and using batteries, so it helps the grid instead of straining it, and what that costs.'},
+    {id:'m5d', type:'listen', minutes:88, lens:[1,2,6], title:'Fully autonomous robots are much closer than you think — Sergey Levine', who:'Dwarkesh Podcast with Sergey Levine (UC Berkeley; co-founder, Physical Intelligence)', date:'12 Sep 2025',
       links:[{label:'Episode + transcript',url:'https://www.dwarkesh.com/p/sergey-levine'}],
-      focus:'The bull case for robotics: what a robot foundation model is, the "data flywheel" from deployment, his timeline for household robots, why robots might learn faster than self-driving cars did, and the China hardware question.'},
-    {id:'m5e', type:'read', minutes:30, title:'Why Today’s Humanoids Won’t Learn Dexterity', who:'Rodney Brooks (MIT roboticist, co-founder of iRobot)', date:'26 Sep 2025',
+      focus:'The bull case: what a robot foundation model is, the deployment "data flywheel", his timeline for household robots, why robots may learn faster than self-driving cars did, and the China hardware question.'},
+    {id:'m5e', type:'read', minutes:30, lens:[2,6], title:'Why Today’s Humanoids Won’t Learn Dexterity', who:'Rodney Brooks (MIT roboticist, co-founder of iRobot)', date:'26 Sep 2025',
       links:[{label:'Read the essay',url:'https://rodneybrooks.com/why-todays-humanoids-wont-learn-dexterity/'}],
-      focus:'The bear case, published two weeks after Levine. Why learning from video of humans is not enough, the missing touch data, and what he thinks humanoids will actually look like in 15 years.'},
-    {id:'m5f', type:'listen', minutes:75, optional:true, title:'Separating quantum computing hype from reality', who:'Clearer Thinking (Spencer Greenberg) with Scott Aaronson', date:'',
+      focus:'The bear case, published two weeks after Levine: why learning from video of humans isn’t enough, the missing touch data, and what humanoids will actually look like in 15 years.'},
+    {id:'m5f', type:'listen', minutes:75, optional:true, lens:[1,2], title:'Separating quantum computing hype from reality', who:'Clearer Thinking (Spencer Greenberg) with Scott Aaronson', date:'',
       links:[{label:'Episode + transcript',url:'https://podcast.clearerthinking.org/episode/208/scott-aaronson-separating-quantum-computing-hype-from-reality/'}],
-      focus:'SU covers quantum too. This is the most honest primer on what quantum computers will and will not do.'}
+      focus:'Singularity University covers quantum too. This is the most honest primer on what quantum computers will and won’t do. A good one to run through the six questions yourself.'}
   ],
-  exercise:'<strong>Do · 45 min.</strong> Draw a one-page system map linking: AI demand → data centres → electricity supply (renewables, storage, gas) → grid constraints → prices. Mark one bottleneck and one opportunity for each of these roles: a technology provider, a large energy user, and a policymaker. Then write three sentences on whether you side with Levine or Brooks, and what evidence would change your mind.',
+  exercise:'<strong>Do · 45 min.</strong> Draw a one-page system map linking AI demand → data centres → electricity supply (renewables, storage, gas) → grid constraints → prices. Then fill in the brief below. For Q6, write three sentences on whether you side with Levine or Brooks, and what evidence would change your mind.',
   quiz:[
-    {q:'Wright’s law (the learning curve) says that:', options:['Each doubling of cumulative production cuts cost by a roughly constant percentage','Costs halve every two years regardless of production','Costs rise as technologies mature','Prices follow fuel prices'], answer:0, src:'m5a', why:'Cost falls with experience (cumulative output), not just time.'},
-    {q:'According to Our World in Data, between 2009 and 2019 the price of electricity from new solar PV fell by about:', options:['89%','20%','50%','99.9%'], answer:0, src:'m5a', why:'Solar fell ~89%; onshore wind ~70%.'},
-    {q:'Solar PV’s historical learning rate has been roughly:', options:['~20% cheaper per doubling of installed capacity','~2% per doubling','~80% per doubling','0%: costs have been flat'], answer:0, src:'m5a', why:'About a 20% price decline per doubling of cumulative capacity.'},
-    {q:'Why don’t fossil-fuel power costs follow steep learning curves, according to Roser?', options:['A large share of their cost is the fuel itself, which does not get cheaper with experience','They are regulated','Fossil plants are too small','They are newer technologies'], answer:0, src:'m5a', why:'Plant technology is mature and fuel costs dominate, so experience barely lowers costs.'},
-    {q:'Roser describes the dynamic behind falling renewable prices as:', options:['A virtuous cycle: lower prices → more deployment → more experience → lower prices','A one-off subsidy effect','A bubble about to burst','Pure government mandate'], answer:0, src:'m5a', why:'It is the same self-reinforcing loop as Week 1’s accelerating returns.'},
-    {q:'The IEA estimates data centres used about what share of global electricity in 2024?', options:['About 1.5% (~415 TWh)','About 15%','About 0.01%','About 40%'], answer:0, src:'m5b', why:'Small globally but highly concentrated locally, which is why grids feel the strain.'},
-    {q:'The IEA’s base case projects data-centre electricity demand by 2030 to:', options:['Roughly double, to about 945 TWh (just under 3% of global use)','Fall','Stay flat','Increase tenfold'], answer:0, src:'m5b', why:'Growth of ~15% a year, more than four times faster than other electricity demand.'},
-    {q:'Which two countries account for nearly 80% of projected data-centre demand growth to 2030?', options:['The United States and China','India and Brazil','Germany and Japan','Australia and Canada'], answer:0, src:'m5b', why:'The US alone adds ~240 TWh and China ~175 TWh in the base case.'},
-    {q:'The idea behind a "flexible" data centre discussed on Volts is that it can:', options:['Reduce or shift its grid load during peak stress (e.g. by moving workloads and using batteries)','Run entirely off-grid','Sell computing time to households','Avoid using electricity at night'], answer:0, src:'m5c', why:'Flexibility can let new data centres connect faster and ease peaks instead of forcing new peak capacity.'},
-    {q:'Why does flexibility matter to grid operators?', options:['Grids are sized for peak demand, so loads that ease off at peaks are far cheaper to accommodate','It lowers data centre construction costs to zero','It removes the need for transmission lines','It is required by all regulators globally'], answer:0, src:'m5c', why:'Peak capacity is the expensive part of the system.'},
-    {q:'Sergey Levine’s company, Physical Intelligence, is building:', options:['Robot foundation models: general-purpose models that can control many robots for many tasks','Humanoid robot hardware only','Self-driving cars','Warehouse software'], answer:0, src:'m5d', why:'This is the robotics equivalent of what LLMs are for language.'},
-    {q:'A "vision-language-action" (VLA) model:', options:['Takes in camera images and instructions and outputs robot actions','Translates languages','Generates videos','Only plans routes'], answer:0, src:'m5d', why:'It builds on vision-language models (Week 2) and adds motor control.'},
-    {q:'Levine thinks about robot timelines mainly in terms of:', options:['When a self-improving "data flywheel" from real deployments starts','When humanoids look human','When laws allow robots','When chips get faster'], answer:0, src:'m5d', why:'Once robots are useful enough to deploy, deployment generates the data that improves them.'},
-    {q:'Levine’s rough median guess for capable household robots being deployed is about:', options:['Five years (single-digit years)','Six months','30 years','Never'], answer:0, src:'m5d', why:'He frames it as single-digit years, around five as a median.'},
-    {q:'Rodney Brooks argues that teaching humanoids dexterity mainly from videos of humans is:', options:['"Pure fantasy thinking"','The most promising approach','Already solved','Only a cost problem'], answer:0, src:'m5e', why:'Video misses the touch and force information hands rely on.'},
-    {q:'Brooks highlights human hands as having roughly how many specialised touch receptors?', options:['About 17,000','About 170','About 1.7 million','About 17'], answer:0, src:'m5e', why:'No robot hand comes close to this sensing density, and video captures none of it.'},
-    {q:'Brooks notes that machine learning’s breakthroughs in speech and images succeeded partly because:', options:['They rested on decades of prior technology for capturing the right data','They needed no data','Robots provided the data','They were funded by governments'], answer:0, src:'m5e', why:'Robotics lacks an equivalent mature pipeline for touch data.'},
-    {q:'Brooks predicts that in about 15 years we will have plenty of humanoid robots, but they will:', options:['Look like neither today’s humanoids nor humans (e.g. wheels, multiple arms)','Look exactly like humans','Only exist in labs','Be banned'], answer:0, src:'m5e', why:'Function will shape form, not human mimicry.'},
-    {q:'The Levine vs Brooks debate mirrors Week 2’s debate between:', options:['Karpathy-style optimism about learning-based progress and Sutton-style scepticism that current methods suffice','Moore’s law and Wright’s law','Doudna and Topol','Centaurs and cyborgs'], answer:0, src:'primer', why:'In both, the question is whether scaling today’s approach is enough or something new is needed.'},
-    {q:'Which statement best links this module back to Week 1?', options:['Solar, batteries and computing all ride compounding cost declines, but physical deployment (grids, factories, safety) sets the pace','Physical technologies cannot be exponential','Exponential growth only applies to software','Energy prices always rise'], answer:0, src:'primer', why:'Exponential cost curves meet linear-speed infrastructure: the exponential gap again.'}
+    {lens:1, q:'Wright’s law (the learning curve) says cost falls by a roughly constant percentage with each:', options:['Doubling of cumulative production','Passing year, regardless of output','Halving of market share','New competitor entering the market'], answer:0, src:'m5a', why:'Cost falls with experience (cumulative output), not just with time.'},
+    {lens:2, q:'From 2009 to 2019, the price of electricity from new solar PV fell by about:', options:['89%','20%','50%','99.9%'], answer:0, src:'m5a', why:'Solar fell ~89%; onshore wind ~70%.'},
+    {lens:2, q:'Solar PV’s historical learning rate is roughly:', options:['20% per doubling','2% per doubling','80% per doubling','0%: costs flat'], answer:0, src:'m5a', why:'About a 20% price decline per doubling of cumulative capacity.'},
+    {lens:1, q:'Why don’t fossil-fuel power costs follow steep learning curves?', options:['Fuel is a large share of cost','Prices are fixed by regulators','The plants are built too small','The technology is still too new'], answer:0, src:'m5a', why:'Plant technology is mature and fuel dominates, so experience barely lowers cost.'},
+    {lens:2, q:'Roser describes the dynamic behind cheaper renewables as:', options:['A virtuous cycle of price and deployment','A one-off effect of generous subsidies','A speculative bubble that will burst','The result of government mandates alone'], answer:0, src:'m5a', why:'Lower prices → more deployment → more experience → lower prices: Week 1’s accelerating returns.'},
+    {lens:2, q:'The IEA estimates data centres used about what share of global electricity in 2024?', options:['1.5%','15%','0.01%','40%'], answer:0, src:'m5b', why:'About 415 TWh: small globally, but concentrated locally.'},
+    {lens:6, q:'The IEA’s base case for data-centre electricity demand by 2030 is to:', options:['Roughly double','Fall slightly','Stay flat','Rise tenfold'], answer:0, src:'m5b', why:'To about 945 TWh, growing ~15% a year, more than four times faster than other demand.'},
+    {lens:4, q:'Which two countries account for nearly 80% of projected data-centre demand growth?', options:['US and China','India and Brazil','Germany and Japan','Australia and Canada'], answer:0, src:'m5b', why:'The US adds ~240 TWh and China ~175 TWh in the base case.'},
+    {lens:3, q:'A "flexible" data centre, as discussed on Volts, can:', options:['Cut or shift its load at grid peaks','Run permanently off the grid using solar','Sell spare compute to households','Stop drawing power overnight'], answer:0, src:'m5c', why:'By moving workloads and using batteries, it can ease peaks and connect faster.'},
+    {lens:5, q:'Why does data-centre flexibility matter to grid operators?', options:['Grids are sized for peaks, so easing peaks is cheap','It cuts data-centre construction costs to near zero','It removes the need for new transmission lines','It is now required by regulators in every market'], answer:0, src:'m5c', why:'Peak capacity is the expensive part of the system.'},
+    {lens:1, q:'Sergey Levine’s company, Physical Intelligence, is building:', options:['General-purpose robot foundation models','Humanoid robot hardware and hand actuators','Software for self-driving cars','Warehouse management software'], answer:0, src:'m5d', why:'One model to control many robots on many tasks: the robotics version of an LLM.'},
+    {lens:1, q:'A "vision-language-action" (VLA) model:', options:['Turns images and instructions into robot actions','Translates spoken instructions between languages','Generates realistic video from text descriptions','Plans delivery routes for fleets of vehicles'], answer:0, src:'m5d', why:'It builds on Week 2’s vision-language models and adds motor control.'},
+    {lens:6, q:'Levine dates robot progress mainly from when:', options:['A real-world data flywheel starts','Humanoids look convincingly human','Laws allow robots in homes','Chips get fast enough on board'], answer:0, src:'m5d', why:'Once robots are useful enough to deploy, deployment generates the data that improves them.'},
+    {lens:6, q:'Levine’s rough median guess for capable household robots is about:', options:['5 years','6 months','30 years','Never'], answer:0, src:'m5d', why:'He frames it as "single-digit years".'},
+    {lens:2, q:'Brooks calls teaching humanoids dexterity mainly from human videos:', options:['"Pure fantasy thinking"','The most promising approach','A problem already solved','Mainly a matter of cost'], answer:0, src:'m5e', why:'Video misses the touch and force information that hands rely on.'},
+    {lens:2, q:'Brooks says human hands have roughly how many specialised touch receptors?', options:['17,000','170','1.7 million','17'], answer:0, src:'m5e', why:'No robot hand comes close to that density of sensing.'},
+    {lens:2, q:'Brooks notes ML’s breakthroughs in speech and images succeeded partly because:', options:['Decades of data-capture technology came first','They needed very little training data at all','Robots had already gathered most of the data','Governments funded large labelling programmes'], answer:0, src:'m5e', why:'Robotics lacks an equivalent mature pipeline for touch data.'},
+    {lens:6, q:'Brooks predicts that humanoid robots 15 years from now will:', options:['Look like neither today’s humanoids nor humans','Look and move almost exactly like real humans','Remain confined to research laboratories','Have been banned in most major markets'], answer:0, src:'m5e', why:'Function will shape form: wheels, multiple arms, and so on.'},
+    {lens:6, q:'The Levine vs Brooks debate mirrors Week 2’s debate between:', options:['Karpathy and Sutton','Moore and Wright','Doudna and Topol','Centaurs and cyborgs'], answer:0, src:'primer', why:'In both, the question is whether scaling today’s approach is enough.'},
+    {lens:4, q:'Which statement best links this week back to Week 1?', options:['Cost curves compound, but infrastructure sets the pace','Physical technologies can never grow exponentially','Exponential growth applies only to software','Energy prices always rise over the long run'], answer:0, src:'primer', why:'Exponential cost curves meet slow-moving infrastructure: the exponential gap again.'}
   ]
 },
 
 /* ───────────────────────── MODULE 6 ───────────────────────── */
 {
   id:'m6', week:'Week 6', title:'Leading through exponential change',
-  subtitle:'Risk, governance, disruption, and your own executive agenda',
-  intro:'Bring it together. How serious are the risks, what are governments thinking, why do incumbents get disrupted, and what are organisations actually doing? Finish with a capstone that turns six weeks of listening into a point of view you can defend.',
-  buildsOn:'Everything. Week 1 (exponential gap) explains why governance lags. Weeks 2–3 show what capabilities and labour effects leaders must plan for. Weeks 4–5 show where value and constraints sit. Christensen’s theory explains which incumbents get caught out.',
+  subtitle:'Risk, governance, disruption and foresight, then your own outlook',
+  briefSubject:'Your organisation’s exponential outlook (capstone)',
+  intro:'This week answers lens questions 4–6 for real. How serious are the risks, what are governments thinking, why do incumbents get disrupted, and what are organisations actually doing? It finishes with a capstone that turns your five earlier briefs into a point of view you can defend.',
+  buildsOn:'Everything. Week 1 (exponential gap) explains why governance lags. Weeks 2–3 show what capabilities and labour effects leaders must plan for. Weeks 4–5 show where value and constraints sit. Christensen’s theory tells you which incumbents get caught out, and futures tools turn your signals into scenarios.',
+  lensPrompts:[
+    'What do the people closest to AI (Hinton, Buchanan) think is actually happening?',
+    'How fast do insiders expect transformative AI, and what limits adoption inside organisations?',
+    'What would "superagency" (AI amplifying every employee) look like where you work?',
+    'Which of your businesses could an entrant attack from the low end or from non-consumption?',
+    'What should the board ask, decide and govern, and what does it not know today?',
+    'Which two key uncertainties define your scenarios, and what early signals will you watch?'
+  ],
   primer:[
     '<strong>Disruptive innovation</strong> (Christensen), strictly defined: an entrant starts in a <em>low-end</em> foothold (customers incumbents overserve) or a <em>new-market</em> foothold (non-consumers), then moves upmarket. Incumbents focused on sustaining innovation for their best customers rationally ignore it until too late.',
     '<strong>Sustaining vs disruptive</strong>: making good products better for existing customers is sustaining, even if it is radical. Not every successful newcomer is "disruptive".',
     '<strong>Frontier AI risk</strong>, in broad categories: misuse (e.g. cyber, bio), loss of control over highly capable systems, and societal disruption (jobs, misinformation, concentration of power).',
-    '<strong>The adoption gap</strong>: employees often use AI more than leaders realise, while few organisations have scaled AI to the point of real business impact.'
-  ],
-  questions:[
-    'Which of my organisation’s businesses would an entrant attack from the low end or from non-consumption?',
-    'What would the board need to know to govern AI well, and what does it not know today?',
-    'What are my three bets, and what would make me change my mind?'
+    '<strong>The adoption gap</strong>: employees often use AI more than leaders realise, while few organisations have scaled AI to the point of real business impact.',
+    '<strong>Futures tools</strong>: <em>horizon scanning</em> (spotting weak signals), <em>2×2 scenarios</em> (crossing two key uncertainties, or "axes of uncertainty", to make four scenarios), <em>Three Horizons</em> (today’s business, the transition, the emerging future) and <em>backcasting</em> (working back from a desired future).'
   ],
   items:[
-    {id:'m6a', type:'watch', minutes:14, title:'"Godfather of AI" Geoffrey Hinton: the 60 Minutes interview', who:'CBS 60 Minutes · Scott Pelley with Geoffrey Hinton', date:'Oct 2023',
+    {id:'m6a', type:'watch', minutes:14, lens:[1,2,5], title:'"Godfather of AI" Geoffrey Hinton: the 60 Minutes interview', who:'CBS 60 Minutes · Scott Pelley with Geoffrey Hinton', date:'Oct 2023',
       links:[{label:'Video + story',url:'https://www.cbsnews.com/news/artificial-intelligence-risks-dangers-geoffrey-hinton-60-minutes/'},{label:'Full transcript',url:'https://www.cbsnews.com/news/geoffrey-hinton-ai-dangers-60-minutes-transcript/'}],
-      focus:'Why the person whose work underpins modern AI left Google to warn about it: how he thinks these systems understand, what worries him (jobs, misinformation, autonomous weapons, loss of control), and what he says we should do.'},
-    {id:'m6b', type:'listen', minutes:66, title:'The Government Knows A.G.I. Is Coming', who:'The Ezra Klein Show (NYT) with Ben Buchanan, former White House special adviser for AI', date:'4 Mar 2025',
+      focus:'Why the person whose work underpins modern AI left Google to warn about it: how he thinks these systems understand, what worries him, and what he says we should do.'},
+    {id:'m6b', type:'listen', minutes:66, lens:[2,5,6], title:'The Government Knows A.G.I. Is Coming', who:'The Ezra Klein Show (NYT) with Ben Buchanan, former White House special adviser for AI', date:'4 Mar 2025',
       links:[{label:'Listen (episode)',url:'https://www.podbean.com/media/share/dir-chc5g-241d8e36'},{label:'Show on Apple Podcasts',url:'https://podcasts.apple.com/us/podcast/the-ezra-klein-show/id1548604447'},{label:'NYT transcripts hub',url:'https://www.nytimes.com/column/ezra-klein-podcast'}],
-      focus:'How a senior government insider thinks about timelines, national security, chip export controls and US–China competition, and Klein’s frustration that nobody has a plan for jobs.'},
-    {id:'m6c', type:'read', minutes:25, title:'What Is Disruptive Innovation?', who:'Clayton Christensen, Michael Raynor & Rory McDonald · Harvard Business Review', date:'Dec 2015',
+      focus:'A senior government insider on timelines, national security, chip export controls and US–China competition, and Klein’s frustration that nobody has a plan for jobs.'},
+    {id:'m6c', type:'read', minutes:25, lens:[4], title:'What Is Disruptive Innovation?', who:'Clayton Christensen, Michael Raynor & Rory McDonald · Harvard Business Review', date:'Dec 2015',
       links:[{label:'Read on HBR',url:'https://hbr.org/2015/12/what-is-disruptive-innovation'}],
-      focus:'The precise definition, the Uber and Netflix tests, and the advice on how incumbents should (and should not) respond. HBR allows a few free articles a month.'},
-    {id:'m6d', type:'read', minutes:20, title:'Superagency in the workplace: empowering people to unlock AI’s full potential', who:'McKinsey & Company', date:'Jan 2025',
-      links:[{label:'Read the report summary',url:'https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/superagency-in-the-workplace-empowering-people-to-unlock-ais-full-potential-at-work'}],
-      focus:'What organisations are actually doing: investment intent vs maturity, the gap between employee and leader perceptions, and why it is a leadership problem, not a technology problem.'},
-    {id:'m6e', type:'read', minutes:60, optional:true, title:'The Adolescence of Technology', who:'Dario Amodei', date:'Jan 2026',
+      focus:'The precise answer to Q4: the definition, the Uber and Netflix tests, and how incumbents should (and shouldn’t) respond. HBR allows a few free articles a month.'},
+    {id:'m6d', type:'read', minutes:20, lens:[3,5], title:'Superagency in the workplace: empowering people to unlock AI’s full potential', who:'McKinsey & Company', date:'Jan 2025',
+      links:[{label:'Read the report',url:'https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/superagency-in-the-workplace-empowering-people-to-unlock-ais-full-potential-at-work'}],
+      focus:'What organisations are actually doing: investment intent vs maturity, the gap between employee and leader perceptions, and why this is a leadership problem.'},
+    {id:'m6e', type:'read', minutes:30, lens:[6,5], title:'The Futures Toolkit (read: introduction, Seven Questions, horizon scanning, Three Horizons, scenarios, backcasting)', who:'UK Government Office for Science', date:'Edition 2, 2024',
+      links:[{label:'Read the toolkit',url:'https://www.gov.uk/government/publications/futures-toolkit-for-policy-makers-and-analysts/the-futures-toolkit-html'}],
+      focus:'Practical tools for Q6: turn the signals you collected in your briefs into scenarios and a roadmap. You will use 2×2 scenarios and Three Horizons in the capstone.'},
+    {id:'m6f', type:'read', minutes:60, optional:true, lens:[2,5], title:'The Adolescence of Technology', who:'Dario Amodei', date:'Jan 2026',
       links:[{label:'Read the essay',url:'https://www.darioamodei.com/essay/the-adolescence-of-technology'}],
-      focus:'The risk-focused companion to Week 4’s "Machines of Loving Grace", from the same author.'}
+      focus:'The risk-focused companion to Week 4’s "Machines of Loving Grace".'}
   ],
-  exercise:'<strong>Capstone · 90 min.</strong> Write a two-page <em>Exponential Outlook</em> for an organisation you know (or your next role):<ol><li><strong>Three shifts</strong> from this programme that matter most, each with a "deceptive phase" signal you will watch.</li><li><strong>Three strategic bets</strong>, each tagged automate or augment, and its SCALE/IDEAS lever.</li><li><strong>Disruption check:</strong> where could an entrant attack from the low end or from non-consumption?</li><li><strong>Three material risks</strong> and the board question that would surface each.</li><li><strong>12-month agenda:</strong> pilots, capability-building and measures of progress.</li></ol>Reuse your notes and exercises from Weeks 1–5. Make it specific enough that an executive team could debate it.',
+  exercise:'<strong>Capstone · 90 min.</strong> Use <em>Export all briefs</em> (top of page) to gather your five earlier briefs, then write a two-page <em>Exponential Outlook</em> for an organisation you know (or your next role):<ol><li><strong>Three shifts</strong> that matter most (from your Q1–Q3 answers), each with a "deceptive phase" signal you’ll watch (Q6).</li><li><strong>Two scenarios</strong>: pick your two biggest uncertainties, cross them (axes of uncertainty), and describe the two most different quadrants.</li><li><strong>Disruption check</strong> (Q4): where could an entrant attack from the low end or from non-consumption?</li><li><strong>Three bets across the Three Horizons</strong> (Q5), each tagged automate or augment.</li><li><strong>Board questions and a 12-month agenda</strong>: three questions the board should ask, plus pilots, capability-building and measures of progress.</li></ol>Make it specific enough that an executive team could debate it.',
   quiz:[
-    {q:'Why did Geoffrey Hinton leave Google in 2023, as discussed on 60 Minutes?', options:['To speak freely about the risks of AI','To start a competitor','He was dismissed','To work on robotics'], answer:0, src:'m6a', why:'He wanted to warn about dangers without it reflecting on his employer.'},
-    {q:'Hinton tells 60 Minutes that he believes current AI systems:', options:['Do understand, and can be intelligent','Are just autocomplete with no understanding','Are conscious and suffering','Will never exceed human ability'], answer:0, src:'m6a', why:'He argues that to predict the next word well, a model must understand.'},
-    {q:'Hinton contrasts AI models with the human brain by noting that models have:', options:['Far fewer connections (about a trillion vs ~100 trillion), yet can know far more','More connections than the brain','Exactly the same structure','No connections at all'], answer:0, src:'m6a', why:'This suggests their learning algorithm may be more efficient than ours.'},
-    {q:'Which policy step does Hinton call for in the interview?', options:['Governments committing not to build battlefield robots (autonomous weapons)','Banning all AI research','Nationalising AI companies','A universal basic income only'], answer:0, src:'m6a', why:'He also stresses job displacement, fake news and the risk of losing control.'},
-    {q:'Hinton’s overall stance on the future in the interview is best summarised as:', options:['Deep uncertainty: enormous benefits, but we do not know how to keep control','Certain catastrophe','No real risks','Risks are purely about jobs'], answer:0, src:'m6a', why:'He emphasises that we are entering a period of great uncertainty.'},
-    {q:'Ben Buchanan’s role before appearing on the Ezra Klein Show was:', options:['Special adviser for AI in the Biden White House','CEO of an AI lab','Chair of the US Federal Reserve','A Google DeepMind researcher'], answer:0, src:'m6b', why:'He coordinated AI policy, including national security aspects.'},
-    {q:'The episode’s central claim is that, inside government, there was a belief that:', options:['Extraordinarily capable AI systems are likely to arrive within a few years, probably in the next presidential term','AGI is decades away','AI is overhyped','AI only matters for consumers'], answer:0, src:'m6b', why:'Hence the title, "The Government Knows A.G.I. Is Coming".'},
-    {q:'A key national-security tool the Biden administration used, discussed with Buchanan, was:', options:['Export controls on advanced AI chips to China','Banning open-source software','Taxing AI companies','Nationalising data centres'], answer:0, src:'m6b', why:'Compute is treated as a strategic resource.'},
-    {q:'Klein’s recurring frustration in the conversation is that:', options:['Despite expecting transformative AI, government has no concrete plan for labour-market disruption','AI companies refuse to talk to government','AI progress is too slow','The public is too excited about AI'], answer:0, src:'m6b', why:'It connects to the "canaries" evidence from Week 3.'},
-    {q:'Buchanan’s argument links AI leadership to which physical bottleneck, echoing Week 5?', options:['Energy and data-centre capacity','Water rights','Steel production','Shipping'], answer:0, src:'m6b', why:'Building enough power and compute domestically is framed as strategic.'},
-    {q:'In Christensen’s strict definition, disruption starts when an entrant:', options:['Gains a foothold at the low end or in a new market of non-consumers, then moves upmarket','Has a better product for the incumbent’s best customers','Raises a lot of venture capital','Uses new technology'], answer:0, src:'m6c', why:'The foothold and the upmarket march are what define disruption.'},
-    {q:'Why do incumbents often ignore disruptive entrants at first?', options:['They rationally focus on improving products for their most demanding, profitable customers','They are unaware of them','Regulation protects them','Entrants are always secretive'], answer:0, src:'m6c', why:'Sustaining innovation for the best customers is what successful firms are built to do.'},
-    {q:'Christensen and co-authors argue that Uber is NOT disruptive because:', options:['It did not start at the low end or with non-consumers; it targeted existing taxi customers with a better service','It is not profitable','It uses an app','It operates globally'], answer:0, src:'m6c', why:'Uber is a sustaining innovation in their framework, despite its success.'},
-    {q:'Which company do the authors cite as a genuinely disruptive case?', options:['Netflix, starting with mail-order DVDs that did not appeal to most Blockbuster customers','Uber','Tesla','Apple’s iPhone'], answer:0, src:'m6c', why:'Netflix started with a niche segment, then moved upmarket as streaming became possible.'},
-    {q:'The authors’ advice to incumbents facing disruption includes:', options:['Respond, but do not overreact by dismantling a still-profitable business; consider a separate unit','Immediately shut down the core business','Ignore it entirely','Sue the entrant'], answer:0, src:'m6c', why:'Strengthen relationships with core customers while creating a separate division to pursue the disruptive opportunity.'},
-    {q:'McKinsey’s "Superagency" research found that only about what share of companies describe their gen-AI rollouts as "mature"?', options:['About 1%','About 50%','About 25%','About 90%'], answer:0, src:'m6d', why:'Almost all companies invest, but very few have fully integrated AI into workflows and outcomes.'},
-    {q:'The same McKinsey research found that most companies (over 90%) plan to:', options:['Increase AI investment over the next three years','Cut AI spending','Ban AI tools','Outsource all AI'], answer:0, src:'m6d', why:'Investment intent is high even though maturity is low, the classic adoption gap.'},
-    {q:'McKinsey reports that employees are using gen AI:', options:['Far more than their leaders think: about 3x more employees than leaders estimate already use it for a large share of their work','Less than leaders think','Exactly as leaders think','Not at all'], answer:0, src:'m6d', why:'Leaders underestimate employee use. That hidden adoption is both an opportunity and a governance risk.'},
-    {q:'McKinsey’s central conclusion is that the biggest barrier to scaling AI is:', options:['Leadership: steering fast enough, not employee readiness or the technology','Lack of employee interest','Technology immaturity','Regulation'], answer:0, src:'m6d', why:'Employees are ready; leaders need to set direction and redesign work.'},
-    {q:'Applying Christensen to AI, a leader should be most alert to entrants that:', options:['Serve overserved or non-consuming customers "good enough" with AI at a far lower cost','Copy the incumbent’s product exactly','Target only the most premium customers','Avoid technology'], answer:0, src:'primer', why:'Low-cost, good-enough AI-native offers fit the disruption pattern and are easy to dismiss in their deceptive phase.'}
+    {lens:5, q:'Why did Geoffrey Hinton leave Google in 2023?', options:['To speak freely about AI’s risks','To found a competing AI start-up','He was let go in a restructure','To focus on robotics research'], answer:0, src:'m6a', why:'He wanted to warn about dangers without it reflecting on his employer.'},
+    {lens:1, q:'Hinton tells 60 Minutes that current AI systems:', options:['Really do understand','Are just autocomplete','Are conscious and suffer','Will never beat humans'], answer:0, src:'m6a', why:'He argues that predicting the next word well requires understanding.'},
+    {lens:1, q:'Hinton compares models with the brain, saying models have:', options:['Fewer connections, yet know more','Many more connections than brains','Exactly the brain’s structure','No real connections to speak of'], answer:0, src:'m6a', why:'About a trillion connections vs our ~100 trillion, which suggests a more efficient learning algorithm.'},
+    {lens:5, q:'Which policy step does Hinton call for?', options:['A ban on battlefield robots','A ban on all frontier AI research','Nationalising AI companies','A universal basic income'], answer:0, src:'m6a', why:'He also stresses job displacement, fake news and the risk of losing control.'},
+    {lens:2, q:'Hinton’s overall stance is best summarised as:', options:['Deep uncertainty','Certain catastrophe','Nothing to worry about','Only a jobs problem'], answer:0, src:'m6a', why:'"We’re entering a period of great uncertainty": huge benefits, but no known way to keep control.'},
+    {lens:1, q:'Ben Buchanan’s role before this episode was:', options:['White House special adviser for AI','Chief executive of a frontier AI lab','Chair of the US Federal Reserve','Lead researcher at Google DeepMind'], answer:0, src:'m6b', why:'He coordinated AI policy in the Biden White House, including national security.'},
+    {lens:2, q:'The episode’s central claim is that government insiders believed:', options:['Very capable AI is likely within a few years','AGI is still several decades away at best','AI is mostly hype and will fade','AI matters mainly for consumers'], answer:0, src:'m6b', why:'Probably within the next presidential term, hence the title.'},
+    {lens:5, q:'A key national-security tool discussed with Buchanan is:', options:['Chip export controls','Banning open source','Taxing AI firms','Seizing private data centres'], answer:0, src:'m6b', why:'Advanced compute is treated as a strategic resource.'},
+    {lens:6, q:'Klein’s recurring frustration in the conversation is that:', options:['There is no plan for job disruption','AI labs won’t talk to government','AI progress is far too slow','The public is far too excited about AI'], answer:0, src:'m6b', why:'This connects to Week 3’s canaries evidence.'},
+    {lens:4, q:'In Christensen’s strict definition, disruption begins when an entrant:', options:['Wins a low-end or new-market foothold, then moves up','Builds a better product for the incumbent’s best customers','Raises more venture capital than the incumbents','Uses a newer technology than the market leaders'], answer:0, src:'m6c', why:'The foothold and the march upmarket are what define disruption.'},
+    {lens:4, q:'Why do incumbents often ignore disruptive entrants at first?', options:['They focus on their most profitable customers','They have never heard of the new entrants','Regulation fully protects their markets','The entrants deliberately operate in secret at first'], answer:0, src:'m6c', why:'Sustaining innovation for the best customers is what successful firms are built to do.'},
+    {lens:4, q:'The authors argue Uber is NOT disruptive because it:', options:['Didn’t start at the low end or with non-consumers','Has never made a consistent annual profit at all','Relies on a smartphone app to take bookings','Expanded internationally far too quickly'], answer:0, src:'m6c', why:'Uber served existing taxi customers better. That is sustaining innovation.'},
+    {lens:4, q:'Which company do the authors cite as genuinely disruptive?', options:['Netflix','Uber','Tesla Motors','Apple'], answer:0, src:'m6c', why:'Mail-order DVDs started in a niche that didn’t appeal to most Blockbuster customers, then moved upmarket.'},
+    {lens:5, q:'The authors’ advice to incumbents facing disruption is to:', options:['Respond without dismantling a profitable core','Shut down the core business immediately','Ignore the threat until it becomes financially material','Pursue the entrant through litigation'], answer:0, src:'m6c', why:'Strengthen core customer relationships and pursue the opportunity through a separate unit.'},
+    {lens:2, q:'McKinsey found only about what share of companies call their AI rollout "mature"?', options:['1%','25%','50%','90%'], answer:0, src:'m6d', why:'Almost all invest, but very few have fully integrated AI.'},
+    {lens:5, q:'Over 90% of companies told McKinsey they plan to:', options:['Increase AI investment','Cut AI spending','Ban public AI tools','Outsource all AI work'], answer:0, src:'m6d', why:'Over the next three years: high intent, low maturity.'},
+    {lens:3, q:'Compared with what leaders estimate, McKinsey found employees use gen AI:', options:['Far more','Far less','About the same','Not at all'], answer:0, src:'m6d', why:'About 3x more employees than leaders estimate already use it for a large share of their work.'},
+    {lens:5, q:'McKinsey’s central conclusion is that the biggest barrier to scaling AI is:', options:['Leadership','Employees','Technology','Regulation'], answer:0, src:'m6d', why:'Employees are ready. Leaders aren’t steering fast enough.'},
+    {lens:6, q:'The Futures Toolkit groups its tools under which three questions?', options:['What is changing? So what? Now what?','Where are we? Where next? How?','Who decides? Who pays? When?','Plan? Do? Check? Act?'], answer:0, src:'m6e', why:'For example, horizon scanning answers "what is changing", scenarios answer "so what", and backcasting and roadmapping answer "now what".'},
+    {lens:6, q:'The "Three Horizons" framework distinguishes:', options:['Today’s system, the transition and the emerging future','Short-, medium- and long-term financial targets','Local, national and global markets and their regulators','Strategy, tactics and day-to-day operations'], answer:0, src:'m6e', why:'H1 is the dominant system today, H3 the emerging future, and H2 the innovations bridging them.'}
   ]
 }
 ];
 
 
 const KEY = 'exponential-futures-v1';
+const EMPTY = () => ({items:{},quiz:{},notes:{},open:{},brief:{},lensScore:{}});
 let S = load();
-function load(){ try{ return Object.assign({items:{},quiz:{},notes:{},open:{}}, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return {items:{},quiz:{},notes:{},open:{}}; } }
+function load(){ try{ return Object.assign(EMPTY(), JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return EMPTY(); } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const typeVerb = {listen:'Listen', watch:'Watch', read:'Read'};
@@ -533,17 +593,18 @@ function render(){
       <div class="content">
         <p>${m.intro}</p>
         ${m.buildsOn?`<div class="why"><strong>Builds on:</strong> ${m.buildsOn}</div>`:''}
-        <h3>Key ideas (read first — the quiz draws on these too)</h3>
+        <h3>Key ideas (read first; the quiz draws on these too)</h3>
         <ul style="margin:0;padding-left:20px">${m.primer.map(p=>`<li style="margin-bottom:6px">${p}</li>`).join('')}</ul>
-        <h3>Questions to carry through the week</h3>
-        <ul style="margin:0;padding-left:20px">${m.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>
+        <h3>This week through the lens</h3>
+        <dl class="lens">${LENS.map((L,k)=>`<dt>Q${L.n}</dt><dd><strong>${esc(L.short)}:</strong> ${esc(m.lensPrompts[k])}</dd>`).join('')}</dl>
         <h3>Core material (suggested order)</h3>
         ${m.items.filter(i=>!i.optional).map(itemHTML).join('')}
         ${m.items.some(i=>i.optional)?`<h3>Optional — if a topic grabs you</h3>${m.items.filter(i=>i.optional).map(itemHTML).join('')}`:''}
         <h3>Apply it</h3>
         <div class="exercise">${m.exercise}</div>
-        <p class="small" style="margin:10px 0 4px">Your notes for this module (saved automatically):</p>
-        <textarea data-note="${m.id}" placeholder="Key ideas, quotes, disagreements, and your exercise output…">${esc(S.notes[m.id]||'')}</textarea>
+        <h3>Your brief: ${esc(m.briefSubject)}</h3>
+        <div class="brief">${LENS.map((L,k)=>`<label for="br-${m.id}-${L.n}">Q${L.n}. ${esc(L.q)}</label><textarea id="br-${m.id}-${L.n}" data-brief="${m.id}" data-n="${L.n}" placeholder="${esc(m.lensPrompts[k])}">${esc(((S.brief[m.id]||{})[L.n])||'')}</textarea>`).join('')}
+        <label for="nt-${m.id}">Other notes (quotes, disagreements, exercise output)</label><textarea id="nt-${m.id}" data-note="${m.id}">${esc(S.notes[m.id]||'')}</textarea></div>
         <h3>End-of-module quiz</h3>
         <div class="quizbox" id="quiz-${m.id}">
           <p class="small" style="margin:0 0 8px">${m.quiz.length} questions drawn from this module's core material. Pass mark ${Math.round(PASS*100)}%. ${best!=null?`Your best so far: <strong>${best}/${m.quiz.length}</strong>.`:''}</p>
@@ -557,6 +618,7 @@ function render(){
     S.items[cb.dataset.item]=cb.checked; save(); cb.closest('.item').classList.toggle('done',cb.checked); refreshModuleMeta(); stats();
   }));
   root.querySelectorAll('textarea[data-note]').forEach(t=>t.addEventListener('input',()=>{ S.notes[t.dataset.note]=t.value; save(); }));
+  root.querySelectorAll('textarea[data-brief]').forEach(t=>t.addEventListener('input',()=>{ (S.brief[t.dataset.brief] ||= {})[t.dataset.n]=t.value; save(); }));
   root.querySelectorAll('details.module').forEach(d=>d.addEventListener('toggle',()=>{ S.open[d.dataset.m]=d.open; save(); }));
   stats();
 }
@@ -567,7 +629,7 @@ function itemHTML(i){
   return `<div class="item ${checked?'done':''} ${i.optional?'opt':''}">
     <input type="checkbox" data-item="${i.id}" id="cb-${i.id}" ${checked?'checked':''} aria-label="Mark ${esc(i.title)} as done">
     <div class="body">
-      <span class="tag ${i.type}">${typeVerb[i.type]} · ${fmtMin(i.minutes)}${i.optional?' · optional':''}</span>
+      <span class="tag ${i.type}">${typeVerb[i.type]} · ${fmtMin(i.minutes)}${i.optional?' · optional':''}</span> ${(i.lens||[]).map(n=>`<span class="chip" title="${esc(LENS[n-1].q)}">Q${n}</span>`).join('')}
       <div class="t"><label for="cb-${i.id}">${esc(i.title)}</label></div>
       <div class="small">${esc(i.who)}${i.date?' · '+esc(i.date):''}</div>
       <div class="links">${links}</div>
@@ -578,9 +640,9 @@ function itemHTML(i){
 
 function refreshModuleMeta(){
   // light re-render of pills without losing open/scroll state
-  const y = window.scrollY; const notesFocus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.note : null;
+  const y = window.scrollY; const fid = document.activeElement && document.activeElement.tagName==='TEXTAREA' ? document.activeElement.id : null;
   render(); window.scrollTo(0,y);
-  if(notesFocus){ const t=document.querySelector(`textarea[data-note="${notesFocus}"]`); if(t) t.focus(); }
+  if(fid){ const t=document.getElementById(fid); if(t) t.focus(); }
 }
 
 function firstIncomplete(){
@@ -603,6 +665,9 @@ function stats(){
   document.getElementById('sHours').textContent = (Math.round(minsDone/6)/10)+' h';
   document.getElementById('pct').textContent = pct+'%';
   document.getElementById('bar').style.width = pct+'%';
+  const agg={}; Object.values(S.lensScore||{}).forEach(by=>Object.entries(by).forEach(([n,[c,t]])=>{ const a=agg[n]||=[0,0]; a[0]+=c; a[1]+=t; }));
+  document.getElementById('lensbars').innerHTML = LENS.map(L=>{ const a=agg[L.n]; const p=a? Math.round(a[0]/a[1]*100):null;
+    return `<div title="${esc(L.q)}"><strong>Q${L.n}</strong> ${esc(L.short)}<div class="b"><i style="width:${p||0}%"></i></div>${p==null?'no quiz yet':p+'%'}</div>`; }).join('');
 }
 
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -618,7 +683,7 @@ function startQuiz(mid){
   box.innerHTML = qs.map((x,n)=>{
     const q = m.quiz[x.qi];
     return `<div class="q" data-n="${n}">
-      <div class="qt">${n+1}. ${esc(q.q)}</div>
+      <div class="qt">${n+1}. ${esc(q.q)} <span class="chip" title="${esc(LENS[q.lens-1].q)}">Q${q.lens} ${esc(LENS[q.lens-1].short)}</span></div>
       ${x.order.map(k=>`<label><input type="radio" name="${mid}-q${n}" value="${k}"> <span>${esc(q.options[k])}</span></label>`).join('')}
     </div>`;
   }).join('') + `<div class="actions"><button class="primary" onclick="submitQuiz('${mid}')">Submit answers</button><button onclick="cancelQuiz('${mid}')">Cancel</button></div>`;
@@ -633,13 +698,14 @@ function submitQuiz(mid){
   const qs = box._qs;
   const unanswered = qs.filter((x,n)=>!box.querySelector(`input[name="${mid}-q${n}"]:checked`)).length;
   if(unanswered && !confirm(unanswered+' question(s) unanswered. Submit anyway?')) return;
-  let score=0;
+  let score=0; const by={};
   qs.forEach((x,n)=>{
     const q = m.quiz[x.qi];
     const wrap = box.querySelector(`.q[data-n="${n}"]`);
     const sel = wrap.querySelector('input:checked');
     const picked = sel? +sel.value : -1;
     if(picked===q.answer) score++;
+    const b = by[q.lens] ||= [0,0]; b[1]++; if(picked===q.answer) b[0]++;
     wrap.querySelectorAll('label').forEach(l=>{
       const v = +l.querySelector('input').value;
       if(v===q.answer) l.classList.add('correct'); else if(v===picked) l.classList.add('wrong');
@@ -650,12 +716,27 @@ function submitQuiz(mid){
   });
   const prev = S.quiz[mid];
   if(prev==null || score>prev){ S.quiz[mid]=score; save(); }
+  S.lensScore[mid]=by; save();
   const pass = score/m.quiz.length>=PASS;
-  box.insertAdjacentHTML('afterbegin', `<div class="score ${pass?'pass':'fail'}">You scored ${score}/${m.quiz.length} (${Math.round(score/m.quiz.length*100)}%) — ${pass?'passed.':'below the 70% pass mark; revisit the sources flagged below and retake.'}${prev!=null?` Previous best: ${prev}.`:''}</div>`);
+  const bd = `<div class="breakdown">${LENS.filter(L=>by[L.n]).map(L=>`<span><strong>Q${L.n} ${esc(L.short)}</strong>: ${by[L.n][0]}/${by[L.n][1]}</span>`).join('')}</div>`;
+  box.insertAdjacentHTML('afterbegin', `<div class="score ${pass?'pass':'fail'}">You scored ${score}/${m.quiz.length} (${Math.round(score/m.quiz.length*100)}%) — ${pass?'passed.':'below the 70% pass mark; revisit the sources flagged below and retake.'}${prev!=null?` Previous best: ${prev}.`:''}</div>${bd}`);
   const acts = box.querySelector('.actions');
   acts.innerHTML = `<button class="primary" onclick="refreshModuleMeta()">Done</button><button onclick="startQuiz('${mid}')">Retake</button>`;
   stats();
   box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.getElementById('lensList').innerHTML = LENS.map(L=>`<dt>Q${L.n}</dt><dd><strong>${esc(L.short)}:</strong> ${esc(L.q)}</dd>`).join('');
+
+function exportBriefs(){
+  let md = '# Exponential Futures: my briefs\n\nExported ' + new Date().toLocaleDateString() + '\n';
+  COURSE.forEach(m=>{
+    md += `\n## ${m.week}: ${m.title}\n### Brief: ${m.briefSubject}\n`;
+    LENS.forEach(L=>{ md += `\n**Q${L.n}. ${L.q}**\n\n${((S.brief[m.id]||{})[L.n]||'_(not yet written)_').trim()}\n`; });
+    if(S.notes[m.id]) md += `\n**Other notes**\n\n${S.notes[m.id].trim()}\n`;
+    if(S.quiz[m.id]!=null) md += `\n_Quiz best: ${S.quiz[m.id]}/${m.quiz.length}_\n`;
+  });
+  const blob=new Blob([md],{type:'text/markdown'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='exponential-futures-briefs.md'; a.click(); URL.revokeObjectURL(a.href);
 }
 
 function toggleAll(open){ document.querySelectorAll('details.module').forEach(d=>d.open=open); }
@@ -666,10 +747,10 @@ function exportProgress(){
 }
 function importProgress(file){
   if(!file) return; const r=new FileReader();
-  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.state) throw 0; S=Object.assign({items:{},quiz:{},notes:{},open:{}},d.state); save(); render(); alert('Progress imported.'); }catch(e){ alert('That file is not a valid progress export.'); } };
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.state) throw 0; S=Object.assign(EMPTY(),d.state); save(); render(); alert('Progress imported.'); }catch(e){ alert('That file is not a valid progress export.'); } };
   r.readAsText(file);
 }
-function resetAll(){ if(confirm('Clear all ticks, quiz scores and notes in this browser?')){ S={items:{},quiz:{},notes:{},open:{}}; save(); render(); } }
+function resetAll(){ if(confirm('Clear all ticks, quiz scores and notes in this browser?')){ S=EMPTY(); save(); render(); } }
 
 render();
 </script>
