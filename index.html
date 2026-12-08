@@ -430,7 +430,7 @@ const COURSE = [
   id:'m5', week:'Week 5', title:'The physical world: energy, robotics and compute',
   subtitle:'Learning curves, the electricity AI needs, and whether robots are next',
   briefSubject:'Clean energy + AI data centres, and general-purpose robots',
-  intro:'Exponential technologies have to land in the physical world, with its atoms, grids, supply chains and safety rules. This week covers the energy transition (the clearest exponential cost curve outside computing), AI’s growing appetite for electricity, and the debate over whether robotics is about to have its "ChatGPT moment".',
+  intro:'Exponential technologies have to land in the physical world, with its atoms, grids, supply chains and safety rules. This week covers the energy transition (the clearest exponential cost curve outside computing), AI’s growing appetite for electricity, and the debate over whether robotics is about to have its "ChatGPT moment". Optional extras cover the rest of the Singularity University "what" list: quantum computing, digital twins, spatial computing and space.',
   buildsOn:'Week 1’s cost curves (Wright’s law is the energy-world cousin of Moore’s law), Week 2’s foundation models (now applied to robots), and Week 4’s lesson that the physical world sets the speed limit.',
   lensPrompts:[
     'What is a learning curve, and what is a robot foundation model?',
@@ -464,7 +464,16 @@ const COURSE = [
       focus:'The bear case, published two weeks after Levine: why learning from video of humans isn’t enough, the missing touch data, and what humanoids will actually look like in 15 years.'},
     {id:'m5f', type:'listen', minutes:75, optional:true, lens:[1,2], title:'Separating quantum computing hype from reality', who:'Clearer Thinking (Spencer Greenberg) with Scott Aaronson', date:'',
       links:[{label:'Episode + transcript',url:'https://podcast.clearerthinking.org/episode/208/scott-aaronson-separating-quantum-computing-hype-from-reality/'}],
-      focus:'Singularity University covers quantum too. This is the most honest primer on what quantum computers will and won’t do. A good one to run through the six questions yourself.'}
+      focus:'Singularity University covers quantum too. This is the most honest primer on what quantum computers will and won’t do. A good one to run through the six questions yourself.'},
+    {id:'m5g', type:'read', minutes:10, optional:true, lens:[1,3], title:'What is digital-twin technology?', who:'McKinsey Explainers', date:'',
+      links:[{label:'Read the explainer',url:'https://www.mckinsey.com/featured-insights/mckinsey-explainers/what-is-digital-twin-technology'}],
+      focus:'A digital twin is a live virtual copy of a physical asset, process or network, fed by real data. Note the types (product, plant, supply-chain) and the everyday example (Google Maps). Then ask: which asset in your world is worth twinning?'},
+    {id:'m5h', type:'listen', minutes:50, optional:true, lens:[1,3,6], title:'Seeing the Data Layer Through Spatial Computing', who:'DataFramed (Richie Cotton) with Cathy Hackl and Irena Cronin', date:'2024',
+      links:[{label:'Episode + transcript',url:'https://www.datacamp.com/podcast/seeing-the-data-layer-through-spatial-computing-with-cathy-hackl-and-irena-cronin'}],
+      focus:'What "spatial computing" means beyond AR and VR headsets (computer vision, AI and robots sharing physical space), why Apple’s Vision Pro popularised the term, and the privacy questions raised by eye-tracking and biometric data. Still in its deceptive phase: what would move it (Q6)?'},
+    {id:'m5i', type:'listen', minutes:55, optional:true, lens:[2,4], title:'The space economy, with economist Akhil Rao', who:'Planetary Radio (The Planetary Society)', date:'6 Jun 2025',
+      links:[{label:'Episode page',url:'https://www.planetary.org/planetary-radio/space-economy-akhil-rao'}],
+      focus:'Space as an exponential cost curve. How reusable rockets cut launch costs, what the commercial space economy actually consists of beyond government missions, and which businesses on Earth it changes (satellite connectivity, Earth observation).'}
   ],
   exercise:'<strong>Do · 45 min.</strong> Draw a one-page system map linking AI demand → data centres → electricity supply (renewables, storage, gas) → grid constraints → prices. Then fill in the brief below. For Q6, write three sentences on whether you side with Levine or Brooks, and what evidence would change your mind.',
   quiz:[
@@ -531,7 +540,10 @@ const COURSE = [
       focus:'Practical tools for Q6: turn the signals you collected in your briefs into scenarios and a roadmap. You will use 2×2 scenarios and Three Horizons in the capstone.'},
     {id:'m6f', type:'read', minutes:60, optional:true, lens:[2,5], title:'The Adolescence of Technology', who:'Dario Amodei', date:'Jan 2026',
       links:[{label:'Read the essay',url:'https://www.darioamodei.com/essay/the-adolescence-of-technology'}],
-      focus:'The risk-focused companion to Week 4’s "Machines of Loving Grace".'}
+      focus:'The risk-focused companion to Week 4’s "Machines of Loving Grace".'},
+    {id:'m6g', type:'listen', minutes:60, optional:true, lens:[1,3,4], title:'Chris Dixon on Blockchains, AI, and the Future of the Internet (Ep. 240)', who:'Conversations with Tyler (Tyler Cowen) with Chris Dixon, a16z crypto, author of "Read Write Own"', date:'2025',
+      links:[{label:'Episode + transcript',url:'https://conversationswithtyler.com/episodes/chris-dixon/'}],
+      focus:'The strongest case for blockchain, put to a sceptical economist. Dixon argues networks moved from open protocols to corporate platforms and that blockchains can make them open again. Run it through Q4: which intermediaries, platforms or payment businesses would this actually disrupt, and what has stopped it so far?'}
   ],
   exercise:'<strong>Capstone · 90 min.</strong> Use <em>Export all briefs</em> (top of page) to gather your five earlier briefs, then write a two-page <em>Exponential Outlook</em> for an organisation you know (or your next role):<ol><li><strong>Three shifts</strong> that matter most (from your Q1–Q3 answers), each with a "deceptive phase" signal you’ll watch (Q6).</li><li><strong>Two scenarios</strong>: pick your two biggest uncertainties, cross them (axes of uncertainty), and describe the two most different quadrants.</li><li><strong>Disruption check</strong> (Q4): where could an entrant attack from the low end or from non-consumption?</li><li><strong>Three bets across the Three Horizons</strong> (Q5), each tagged automate or augment.</li><li><strong>Board questions and a 12-month agenda</strong>: three questions the board should ask, plus pilots, capability-building and measures of progress.</li></ol>Make it specific enough that an executive team could debate it.',
   quiz:[
